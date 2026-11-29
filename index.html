@@ -1292,7 +1292,7 @@ function setDisc(x,y,r){ const st=document.getElementById("burst").style; st.lef
 const BAR_TOP_H=60, BAR_BOT_H=90, BAR_YEL=[255,230,0];
 let BAR_LAST_HEX="";
 let BAR_MODE="grow", BAR_T0=null;   // "shrink": the status bar stays yellow until the circle's top edge reaches BAR_TRIG (it is leaving the status area), then switches to cream in BAR_FADE ms
-const BAR_TRIG=-20, BAR_FADE=100, BAR_CREAM=[255,254,249];   // BAR_TRIG = y (px) of the circle's top edge that triggers the switch (smaller = later); BAR_FADE = duration of the quick switch
+const BAR_TRIG=-50, BAR_FADE=130, BAR_CREAM=[255,254,249];   // BAR_TRIG = y (px) of the circle's top edge that triggers the switch (smaller = later); BAR_FADE = duration of the quick switch
 function barEl(id,css){ let e=document.getElementById(id); if(!e){ e=document.createElement("div"); e.id=id; e.style.cssText="position:fixed;left:0;right:0;z-index:-1;pointer-events:none;"+css; document.body.appendChild(e); } return e; }
 function barCover(cx,cy,r,W,y0,y1){   // fraction (0..1) of the strip [0,W] x [y0,y1] that lies inside the circle
   const N=48, h=y1-y0; let s=0;
