@@ -3891,6 +3891,9 @@ document.getElementById('btnGmaps').addEventListener('click',e=>afterPress(e,()=
     var fc=(CURRENT==='wishes' && !!fw && fw.contentWindow.eval('CURRENT_SCREEN')==='form');
     document.documentElement.classList.toggle('form-clear',fc); document.body.classList.toggle('form-clear',fc);
     try{ if(fw&&fw.contentDocument) fw.contentDocument.documentElement.classList.toggle('form-clear',fc); }catch(e){}
+    if(fc){   // on the form, a scroll of the page or of the frame is put back at the top at once
+      try{ window.scrollTo(0,0); document.documentElement.scrollTop=0; document.body.scrollTop=0; if(fw&&fw.contentDocument){ fw.contentWindow.scrollTo(0,0); fw.contentDocument.documentElement.scrollTop=0; fw.contentDocument.body.scrollTop=0; } }catch(e){}
+    }
     var hide=subScreenOpen();
     nav.style.visibility=hide?'hidden':'';
     catcher.style.visibility=hide?'hidden':'';
