@@ -1276,8 +1276,11 @@ function tweenShellBackground(from,to,duration,ef){
     body.style.backgroundColor=value;
     app.style.backgroundColor=value;
     const tcm=document.getElementById("safariThemeColor"); if(tcm) tcm.setAttribute("content",value);   // the status bar follows the same colour
+    let bs=document.getElementById("shellBottom");   // a strip at the bottom edge: the Safari toolbar takes its colour from it
+    if(!bs){ bs=document.createElement("div"); bs.id="shellBottom"; bs.style.cssText="position:fixed;left:0;right:0;bottom:0;height:90px;z-index:-1;pointer-events:none"; document.body.appendChild(bs); }
+    bs.style.backgroundColor=value;
     if(p<1) requestAnimationFrame(frame);
-    else { body.style.backgroundColor=to; app.style.backgroundColor=to; }
+    else { body.style.backgroundColor=to; app.style.backgroundColor=to; const bs2=document.getElementById("shellBottom"); if(bs2) bs2.style.backgroundColor=to; }
   })(t0);
 }
 function setDisc(x,y,r){ const st=document.getElementById("burst").style; st.left=(x-r).toFixed(2)+"px"; st.top=(y-r).toFixed(2)+"px"; st.width=st.height=(2*r).toFixed(2)+"px";
