@@ -21,9 +21,9 @@ body.safari-cover{background:#22324B}
 body.safari-home{background:#FFFEF9}
 html.safari-tab,body.safari-tab{background:#FFFEF9}
 /* dải màu cố định sát mép trên/dưới (nằm sau nội dung): Safari lấy màu thanh trạng thái / thanh công cụ từ đây = màu nền trang (hoặc màu ảnh khi zoom) */
-body.safari-tab::before,body.safari-tab::after{content:"";position:fixed;left:0;right:0;height:64px;z-index:-1;pointer-events:none;background:var(--bar,#FFFEF9)}
-body.safari-tab::before{top:0}
-body.safari-tab::after{bottom:0}
+body.safari-tab::before,body.safari-tab::after,body.safari-home::before,body.safari-home::after{content:"";position:fixed;left:0;right:0;height:64px;z-index:-1;pointer-events:none;background:var(--bar,#FFFEF9)}
+body.safari-tab::before,body.safari-home::before{top:0}
+body.safari-tab::after,body.safari-home::after{bottom:0}
 #app.safari-tab #v-soon{background:#FFFEF9}   /* Ảnh cưới / Lời chúc / Địa điểm: vùng quanh khung 390x844 (status bar, dưới thanh công cụ) cùng màu nền trang */
 body.safari-shell #app{flex-shrink:0}
 main.screen#app{margin-left:auto;margin-right:auto}   /* centred without flex overflow: never pushed off the left edge */
@@ -567,9 +567,11 @@ function show(name){
     document.body.classList.toggle("safari-tab",isTab);
     document.documentElement.classList.toggle("safari-tab",isTab);
     app.classList.toggle("safari-tab",isTab);
-    const safariTheme=document.getElementById("safariThemeColor");
+    let safariTheme=document.getElementById("safariThemeColor");
+    // coming back from Quiz (yellow header): hand Safari a fresh meta tag so it re-reads the colour instead of keeping the yellow
+    if(safariTheme && name!=="quiz" && document.getElementById("v-quiz").classList.contains("on")){ const fresh=safariTheme.cloneNode(false); safariTheme.replaceWith(fresh); safariTheme=fresh; }
     if(safariTheme){
-      if(isSafariShell) safariTheme.setAttribute("content","#FFFAEC");
+      if(isSafariShell) safariTheme.setAttribute("content",name==="home"?"#FFFEF9":"#FFFAEC");
       else if(isTab) safariTheme.setAttribute("content","#FFFEF9");
       else safariTheme.removeAttribute("content");
     }
@@ -1292,7 +1294,7 @@ function setDisc(x,y,r){ const st=document.getElementById("burst").style; st.lef
 const BAR_TOP_H=60, BAR_BOT_H=90, BAR_YEL=[255,230,0];
 let BAR_LAST_HEX="";
 let BAR_MODE="grow", BAR_T0=null;   // "shrink": the status bar stays yellow until the circle's top edge reaches BAR_TRIG (it is leaving the status area), then switches to cream in BAR_FADE ms
-const BAR_TRIG=-80, BAR_FADE=200, BAR_CREAM=[255,254,249];   // BAR_TRIG = y (px) of the circle's top edge that triggers the switch (smaller = later); BAR_FADE = duration of the quick switch
+const BAR_TRIG=24, BAR_FADE=90, BAR_CREAM=[255,254,249];   // BAR_TRIG = y (px) of the circle's top edge that triggers the switch (smaller = later); BAR_FADE = duration of the quick switch
 function barEl(id,css){ let e=document.getElementById(id); if(!e){ e=document.createElement("div"); e.id=id; e.style.cssText="position:fixed;left:0;right:0;z-index:-1;pointer-events:none;"+css; document.body.appendChild(e); } return e; }
 function barCover(cx,cy,r,W,y0,y1){   // fraction (0..1) of the strip [0,W] x [y0,y1] that lies inside the circle
   const N=48, h=y1-y0; let s=0;
@@ -1318,7 +1320,7 @@ function barSync(x,y,r){
 }
 function barFinal(){   // motion finished: Home takes over the colours
   ["shellTop","shellBottom"].forEach(id=>{ const e=document.getElementById(id); if(e) e.remove(); });
-  BAR_LAST_HEX=""; BAR_MODE="grow"; BAR_T0=null; const t=document.getElementById("safariThemeColor"); if(t) t.setAttribute("content","#FFFAEC");
+  BAR_LAST_HEX=""; BAR_MODE="grow"; BAR_T0=null; const t=document.getElementById("safariThemeColor"); if(t) t.setAttribute("content","#FFFEF9");
 }
 function burstAnim(a,b,dur,done,ef){
   const el=document.getElementById("burst"), t0=performance.now();
@@ -2538,7 +2540,7 @@ if(document.fonts&&document.fonts.load){ document.fonts.load('650 11.68px Inter'
 *{box-sizing:border-box;margin:0;padding:0}
 html,body{height:100%}
 body{background:#d9d9d9;display:flex;justify-content:center;-webkit-font-smoothing:antialiased}
-.app{position:relative;width:390px;max-width:100vw;height:844px;overflow:hidden;background:#FFFEF9}
+.app{position:relative;width:390px;max-width:100vw;height:874px;margin-top:-30px;overflow:hidden;background:#FFFEF9}   /* all pages 30px higher */
 .scr{position:absolute;inset:0;display:none;background:#FFFEF9}
 .scr.on{display:block}
 .art{position:absolute;left:0;top:0;width:390px;height:844px}
@@ -2973,11 +2975,11 @@ function openZoom(k,opts={}){
   if(ZOOM) return;
   const slide=document.querySelector(`#dstage .dslide:nth-child(${k+1})`); if(!slide) return;
   const el=slide.querySelector('[data-zoom]'); if(!el) return;
-  const A=appRect(el), B={x:0,y:0,w:390,h:844};
+  const A=appRect(el), B={x:0,y:0,w:390,h:874};
   const w=WISHES[k];
   const photo=(w.photo&&w.photo!=='ph')?`<img src="${w.photo}" alt="" style="width:100%;height:100%;object-fit:cover;object-position:${((w.crop?w.crop.x:0.5)*100).toFixed(1)}% ${((w.crop?w.crop.y:0.5)*100).toFixed(1)}%;display:block">`:`<div style="width:100%;height:100%;background:#333333"></div>`;
   const layer=document.createElement('div'); layer.id='zoomLayer';
-  layer.style.cssText='position:absolute;left:0;top:0;width:390px;height:844px;overflow:hidden;z-index:14;contain:layout paint;touch-action:none;-webkit-user-select:none;user-select:none';
+  layer.style.cssText='position:absolute;left:0;top:0;width:390px;height:874px;overflow:hidden;z-index:14;contain:layout paint;touch-action:none;-webkit-user-select:none;user-select:none';
   layer.innerHTML=`<div id="zoomPhoto" style="position:absolute;left:0;top:0;overflow:hidden">${photo}</div>`
     + `<svg width="390" height="844" viewBox="0 0 390 844" style="position:absolute;left:0;top:0;pointer-events:none"><g data-zoom-back class="press" style="pointer-events:auto;cursor:pointer;opacity:0;transition:opacity .2s"><rect x="10" y="60" width="62" height="60" fill="transparent"/>${ticket(27.59,78.24,26.27,24.02,'#F6E600')}${asset('back_icon')}</g></svg>`;
   document.getElementById('app').appendChild(layer);
@@ -3104,7 +3106,7 @@ function runMorph(A,B,forward,cardNode,detailNode,onDone,onFrame){
   mc.className='mc'; md.className='md';
   mc.style.cssText='position:absolute;left:0;top:0;transform-origin:0 0;will-change:transform,opacity';
   md.style.cssText='position:absolute;left:0;top:0;transform-origin:0 0;will-change:transform,opacity';
-  mc.appendChild(cardNode); md.appendChild(detailNode);
+  mc.appendChild(cardNode); md.appendChild(detailNode); detailNode.style.transformOrigin='0 0'; detailNode.style.transform='translateY(-25.02px)';   /* same offset as .dslide, so the photo lands exactly where the page will show it */
   m.appendChild(mc); m.appendChild(md);
   const sm=x=>x<=0?0:x>=1?1:x*x*(3-2*x);
   const setFrame=t=>{
@@ -3141,7 +3143,7 @@ function morphSession(A,B,forward,cardNode,detailNode){
   const mc=document.createElement('div'), md=document.createElement('div');
   mc.style.cssText='position:absolute;left:0;top:0;transform-origin:0 0;will-change:transform,opacity';
   md.style.cssText='position:absolute;left:0;top:0;transform-origin:0 0;will-change:transform,opacity';
-  mc.appendChild(cardNode); md.appendChild(detailNode); m.appendChild(mc); m.appendChild(md);
+  mc.appendChild(cardNode); md.appendChild(detailNode); detailNode.style.transformOrigin='0 0'; detailNode.style.transform='translateY(-25.02px)';   /* same offset as .dslide, so the photo lands exactly where the page will show it */ m.appendChild(mc); m.appendChild(md);
   m.style.visibility='visible';
   const sm=x=>x<=0?0:x>=1?1:x*x*(3-2*x);
   const setFrame=t=>{
@@ -3266,7 +3268,7 @@ window.addEventListener('pointercancel',endLP);
 document.addEventListener('touchmove',e=>{ if(LP && LP.armed) e.preventDefault(); },{passive:false});
 function appRectOf(el){ const tr=el.style.transform; el.style.transform=''; const r=appRect(el); el.style.transform=tr; return r; }
 /* where the detail page's button sits (under the message) */
-function detailBtnTop(k){ const n=wrapAll(WISHES[k].msg,13.28,'mono',314).length; return 537.47+(n-1)*20.33+73.31; }
+function detailBtnTop(k){ const n=wrapAll(WISHES[k].msg,13.28,'mono',314).length; return 537.47+(n-1)*20.33+73.31-25.02; }
 /* the button itself travels from one top to the other while the morph runs */
 function flyButton(fromTop,toTop){
   const fly=document.createElementNS('http://www.w3.org/2000/svg','svg');
