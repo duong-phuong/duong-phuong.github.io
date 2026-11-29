@@ -16,6 +16,9 @@ button{font:inherit;color:inherit;background:none;border:0;cursor:pointer}
 /* Safari shell: edge-to-edge background is enabled only on the non-scrolling Cover and Home.
    The inner 390x844 artboard is deliberately preserved so existing artwork/layout does not shift. */
 body.safari-shell{min-height:100vh;min-height:100dvh;overscroll-behavior:none}
+html.form-clear,body.form-clear,html.form-clear body,body.form-clear #app{background:transparent!important}
+body.form-clear #shellBottom,body.form-clear #shellTop{display:none!important}
+body.form-clear #app.screen,body.form-clear #app.screen.safari-tab,body.form-clear main#app{background:transparent!important;background-color:transparent!important}
 html.wd-lock,body.wd-lock{position:fixed;left:0;right:0;top:0;bottom:0;width:100%;height:100%;overflow:hidden;overscroll-behavior:none;touch-action:none}
 body.safari-cover{background:#22324B}
 body.safari-home{background:#FFFEF9}
@@ -3800,7 +3803,7 @@ document.getElementById('btnGmaps').addEventListener('click',e=>afterPress(e,()=
 <script>
 (function(){
   var SRC={wedding:'src-wedding',wishes:'src-wishes',location:'src-location'};
-  var HIDE='<style>#navwrap,#tabLayer{display:none!important}html,body{overflow:hidden!important;overscroll-behavior:none!important}</style>';
+  var HIDE='<style>#navwrap,#tabLayer{display:none!important}html,body{overflow:hidden!important;overscroll-behavior:none!important}html.form-clear,html.form-clear body{background:transparent!important}</style>';
   function decode(id){
     return document.getElementById(id).textContent.split('<\\/script').join('</script').split('<\\!--').join('<!--');
   }
@@ -3871,6 +3874,9 @@ document.getElementById('btnGmaps').addEventListener('click',e=>afterPress(e,()=
     try{ inForm = !!fw && fw.contentWindow.eval('CURRENT_SCREEN')==='form'; }catch(e){}
     var lockNow = CURRENT==='location' || CURRENT==='wishes' || CURRENT==='wedding';   // the Wishes form scrolls inside its own pane
     document.documentElement.classList.toggle('wd-lock',lockNow); document.body.classList.toggle('wd-lock',lockNow);
+    var fc=(CURRENT==='wishes' && !!fw && fw.contentWindow.eval('CURRENT_SCREEN')==='form');
+    document.documentElement.classList.toggle('form-clear',fc); document.body.classList.toggle('form-clear',fc);
+    try{ if(fw&&fw.contentDocument) fw.contentDocument.documentElement.classList.toggle('form-clear',fc); }catch(e){}
     var hide=subScreenOpen();
     nav.style.visibility=hide?'hidden':'';
     catcher.style.visibility=hide?'hidden':'';
