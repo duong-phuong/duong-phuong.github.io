@@ -1397,7 +1397,7 @@ function coverGo(){
              RF=()=>Math.hypot(Math.max(hx(),390-hx()),Math.max(hy(),844-hy()))+6, bu=document.getElementById("burst");
       // names leave (mask + fade) while Home rises; the yellow only starts to shrink once they are gone AND Home has risen
       let ready=0; const go=()=>{ if(++ready<2) return;
-        BAR_MODE="shrink"; BAR_T0=null;   // status bar: quick switch to cream as soon as the yellow leaves the status area; toolbar follows the real background at the bottom
+        BAR_T0=null;   // the status bar follows the circle frame by frame, as in v35 (no quick switch)   // status bar: quick switch to cream as soon as the yellow leaves the status area; toolbar follows the real background at the bottom
         // 4) yellow shrinks behind Home; the outer surround continuously blends to Home cream.
         document.body.classList.remove("safari-cover");
         document.body.classList.add("safari-home");
@@ -2934,7 +2934,7 @@ function doneSVG(){
    + `<g id="planeG">${asset('plane')}</g>`
    + T(195,384.91,28.41,'inter','#333','Gởi thành công',{w:700,anchor:'middle'})
    + T(195,414.43,14.85,'mono','#333','A Note for Two',{anchor:'middle'})
-   + `<g id="doneBtnMove"><g data-go="list" class="press">${rect(88.46,763.44,213.07,35.42,'#F6E600',17.71)}${T(195,786.41,15.48,'inter','#333','Đóng',{w:400,anchor:'middle'})}</g></g>`;
+   + `<g id="doneBtnMove" style="transform:translateY(var(--navShift,0px))"><g data-go="list" class="press">${rect(88.46,783.25,213.07,35.42,'#F6E600',17.71)}${T(195,806.22,15.48,'inter','#333','Đóng',{w:400,anchor:'middle'})}</g></g>`;
 }
 /* glow breathes outwards, then pulls back in, repeating; the plane floats up and down with a slight tilt */
 function glowDone(svg){
@@ -3848,6 +3848,8 @@ document.getElementById('btnGmaps').addEventListener('click',e=>afterPress(e,()=
       shift=target;
       var t='0 '+shift.toFixed(2)+'px';
       nav.style.translate=t; catcher.style.translate=t;
+      var fw=document.getElementById('fr-wishes');   // the Wishes Close button uses the same shift
+      try{ if(fw&&fw.contentDocument) fw.contentDocument.documentElement.style.setProperty('--navShift', shift.toFixed(2)+'px'); }catch(e){}
     }
   }
   (function loopNav(){ placeNav(); requestAnimationFrame(loopNav); })();
