@@ -1291,6 +1291,8 @@ function setDisc(x,y,r){ const st=document.getElementById("burst").style; st.lef
    and of the bottom strip (toolbar) the circle covers, and paint those strips with that average colour (+ the exact circle edge). */
 const BAR_TOP_H=60, BAR_BOT_H=90, BAR_YEL=[255,230,0];
 let BAR_LAST_HEX="";
+let BAR_MODE="grow", BAR_R0=0, BAR_R1=0;   // "shrink": the bars follow the radius progress from the very first frame of the shrink (not the moment the edge reaches them)
+const BAR_LEAD=1, BAR_CREAM=[255,254,249];   // BAR_LEAD > 1 makes the bars reach cream a little earlier than the circle (compensates Safari's own colour fade)
 function barEl(id,css){ let e=document.getElementById(id); if(!e){ e=document.createElement("div"); e.id=id; e.style.cssText="position:fixed;left:0;right:0;z-index:-1;pointer-events:none;"+css; document.body.appendChild(e); } return e; }
 function barCover(cx,cy,r,W,y0,y1){   // fraction (0..1) of the strip [0,W] x [y0,y1] that lies inside the circle
   const N=48, h=y1-y0; let s=0;
@@ -1301,16 +1303,20 @@ function barSync(x,y,r){
   const ar=document.getElementById("app").getBoundingClientRect(), W=window.innerWidth, H=window.innerHeight, cx=ar.left+x, cy=ar.top+y;
   const m=/(\d+)\D+(\d+)\D+(\d+)/.exec(document.body.style.backgroundColor||""), bg=m?[+m[1],+m[2],+m[3]]:[34,50,75];   // colour outside the circle at this frame
   const mix=k=>bg.map((v,i)=>Math.round(v+(BAR_YEL[i]-v)*k)), hex=c=>"#"+c.map(v=>v.toString(16).padStart(2,"0")).join("");
-  const hT=hex(mix(barCover(cx,cy,r,W,0,BAR_TOP_H))), hB=hex(mix(barCover(cx,cy,r,W,H-BAR_BOT_H,H))), hBg=hex(bg);
+  let hT=hex(mix(barCover(cx,cy,r,W,0,BAR_TOP_H))), hB=hex(mix(barCover(cx,cy,r,W,H-BAR_BOT_H,H))), hBg=hex(bg), shrink=BAR_MODE==="shrink";
+  if(shrink){   // cream spreads back: yellow -> cream over the whole shrink, starting at the first frame the circle edge moves
+    const k=Math.pow(Math.max(0,Math.min(1,(r-BAR_R1)/Math.max(1,BAR_R0-BAR_R1))),BAR_LEAD);
+    hT=hB=hex(BAR_CREAM.map((v,i)=>Math.round(v+(BAR_YEL[i]-v)*k)));
+  }
   const top=barEl("shellTop","top:0;height:"+BAR_TOP_H+"px"), bot=barEl("shellBottom","bottom:0;height:"+BAR_BOT_H+"px");
   top.style.backgroundColor=hT; bot.style.backgroundColor=hB;   // average colour of each strip = what Safari samples
   const g=y0=>`radial-gradient(circle ${r.toFixed(1)}px at ${cx.toFixed(1)}px ${(cy-y0).toFixed(1)}px, #FFE600 ${Math.max(0,r-0.6).toFixed(1)}px, ${hBg} ${(r+0.6).toFixed(1)}px)`;   // exact circle edge (translucent toolbar)
-  top.style.backgroundImage=g(0); bot.style.backgroundImage=g(H-BAR_BOT_H);
+  top.style.backgroundImage=shrink?"none":g(0); bot.style.backgroundImage=shrink?"none":g(H-BAR_BOT_H);
   if(hT!==BAR_LAST_HEX){ BAR_LAST_HEX=hT; const t=document.getElementById("safariThemeColor"); if(t) t.setAttribute("content",hT); }
 }
 function barFinal(){   // motion finished: Home takes over the colours
   ["shellTop","shellBottom"].forEach(id=>{ const e=document.getElementById(id); if(e) e.remove(); });
-  BAR_LAST_HEX=""; const t=document.getElementById("safariThemeColor"); if(t) t.setAttribute("content","#FFFAEC");
+  BAR_LAST_HEX=""; BAR_MODE="grow"; const t=document.getElementById("safariThemeColor"); if(t) t.setAttribute("content","#FFFAEC");
 }
 function burstAnim(a,b,dur,done,ef){
   const el=document.getElementById("burst"), t0=performance.now();
@@ -1370,7 +1376,7 @@ function hideNames(){   // mask reveal (slides up out of its mask) + fade out; r
   return out.finished.then(()=>{ box.classList.remove("on"); sp.forEach(x=>x.getAnimations().forEach(y=>y.cancel())); });
 }
 function coverGo(){
-  if(BURSTING) return; BURSTING=true;
+  if(BURSTING) return; BURSTING=true; BAR_MODE="grow";
   const c={x:CTA_X,y:CTA_Y+COVER_OFFSET_Y};
   // 1) yellow spreads over the whole page; the outer surround follows the same 700 ms bloom.
   tweenShellBackground("#22324B","#FFE600",700,ease);
@@ -1387,6 +1393,7 @@ function coverGo(){
              RF=()=>Math.hypot(Math.max(hx(),390-hx()),Math.max(hy(),844-hy()))+6, bu=document.getElementById("burst");
       // names leave (mask + fade) while Home rises; the yellow only starts to shrink once they are gone AND Home has risen
       let ready=0; const go=()=>{ if(++ready<2) return;
+        BAR_MODE="shrink"; BAR_R0=RF(); BAR_R1=CIRC_R-3;   // status bar + toolbar: start changing with the first shrinking frame
         // 4) yellow shrinks behind Home; the outer surround continuously blends to Home cream.
         document.body.classList.remove("safari-cover");
         document.body.classList.add("safari-home");
