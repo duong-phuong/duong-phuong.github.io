@@ -2558,6 +2558,7 @@ body{background:#d9d9d9;display:flex;justify-content:center;-webkit-font-smoothi
 #v-dhead{transform:translateY(-25.02px);z-index:10}
 #v-list{transform:translateY(-13.4px)}
 #s-form,#v-preview{transform:translateY(-28.53px)}
+#s-form{background:linear-gradient(#FFFEF9 0 calc(100% - 90px),transparent calc(100% - 90px))}   /* cream form, transparent under the toolbar */
    /* the HTML fields and their X buttons move with the page */
 .dslide::-webkit-scrollbar{display:none}
 .dslide svg{display:block}
@@ -2585,14 +2586,15 @@ body{background:#d9d9d9;display:flex;justify-content:center;-webkit-font-smoothi
   <section class="scr" id="s-detail"><div id="dtrack"><div id="dstage"></div></div><svg class="art" id="v-dhead" viewBox="0 0 390 844" style="pointer-events:none"></svg></section>
   <section class="scr" id="s-form">
     <svg class="art" id="v-form-head" viewBox="0 0 390 167.1" style="position:absolute;left:0;top:0;width:390px;height:167.1px;pointer-events:none"></svg>
-    <div id="formPane" style="position:absolute;left:0;top:167.1px;width:390px;bottom:calc(844px - var(--vis,844px));overflow-y:auto;overflow-x:hidden;touch-action:pan-y;scrollbar-width:none">
+    <div id="formPane" style="position:absolute;left:0;top:167.1px;width:390px;bottom:0;overflow-y:auto;overflow-x:hidden;touch-action:pan-y;scrollbar-width:none">
     <svg class="art" id="v-form" viewBox="0 167.1 390 676.9" style="position:absolute;left:0;top:0;width:390px;height:676.9px"></svg>
     <input class="fld" id="nameIn" placeholder="Nhập tên của bạn" maxlength="40">
     <button class="xbtn" id="xName" style="left:331px;top:60.9px" aria-label="Xóa tên"><span class="xicon"></span></button>
     <button class="xbtn" id="xPhoto" style="left:331px;top:146.9px;visibility:hidden" aria-label="Bỏ ảnh"><span class="xicon"></span></button>
     <button class="xbtn" id="xMsg" style="left:331px;top:302.9px;visibility:hidden" aria-label="Xóa lời chúc"><span class="xicon"></span></button>
-    <textarea class="fld" id="msgIn" placeholder="Viết gì đó cho hai đứa…"></textarea>
+    <textarea class="fld" id="msgIn" placeholder="Viết gì đó cho hai đứa…" onfocus="var p=document.getElementById('formPane'); setTimeout(function(){ p.scrollTo({top:261.6,behavior:'smooth'}); },300);"></textarea>
     <input type="file" id="fileIn" accept="image/*">
+    <div style="position:absolute;left:0;top:800px;width:1px;height:1px"></div>
     </div>
   </section>
   <section class="scr" id="s-preview"><svg class="art" id="v-preview" viewBox="0 0 390 844"></svg><div id="pvBand" style="position:absolute;left:0;top:189.54px;width:390px;height:285.95px;overflow:hidden;background:#B3B3B3;touch-action:none"></div></section>
@@ -2924,7 +2926,7 @@ function updateX(){
 }
 function resetForm(){
   document.getElementById('nameIn').value=''; document.getElementById('msgIn').value='';
-  PHOTO=null; CROP_FORM=null; document.getElementById('v-form').innerHTML=formSVG(); document.getElementById('v-form-head').innerHTML=formSVG(); updateX();
+  PHOTO=null; CROP_FORM=null; document.getElementById('v-form').innerHTML=formSVG().replace('fill="#FFFEF9"','fill="none"'); document.getElementById('v-form-head').innerHTML=formSVG(); updateX();
 }
 
 /* ---------- DONE ---------- */
