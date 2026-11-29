@@ -172,11 +172,13 @@ g.pb.pop{animation:pbpop .3s ease-out}
       <defs>
         <filter id="cvGlowF" x="-15%" y="-120%" width="130%" height="340%"><feGaussianBlur stdDeviation="7"/></filter>
         <clipPath id="cvTitleClip"><rect x="0" y="306" width="390" height="42"/></clipPath>
+        <clipPath id="cvNameClip"><rect id="cvNameRev" x="87.07" y="306" width="0" height="42"/></clipPath>
         <clipPath id="cvPill"><rect x="87.07" y="383.63" width="215.86" height="35.88" rx="17.94" ry="17.94"/></clipPath>
         <clipPath id="cvRev"><rect id="cvRevRect" x="86" y="380" width="0" height="42"/></clipPath>
       </defs>
       <rect id="cvBg" width="390" height="844" fill="#22324B"/>
-      <g clip-path="url(#cvTitleClip)"><text id="cvTitle" class="cvi" x="195" y="334.72" text-anchor="middle" font-size="24" font-weight="500" fill="#F3EDE1">Dương Phương</text></g>
+      <g id="cvTitleG"><g clip-path="url(#cvTitleClip)"><text id="cvTitle" class="cvi" x="195" y="334.72" text-anchor="middle" font-size="24" font-weight="500" fill="#F3EDE1">Dương Phương</text></g><g clip-path="url(#cvNameClip)"><text id="cvTitleY" class="cvi" x="195" y="334.72" text-anchor="middle" font-size="24" font-weight="500" fill="#FFE600">Dương Phương</text></g></g>
+      <g id="cvPillG">
       <rect id="cvOutline" x="87.24" y="383.8" width="215.52" height="35.55" rx="17.77" fill="none" stroke="#FFE600" stroke-width=".333" clip-path="url(#cvRev)"/>
       <text id="cvLoad" class="cvm" x="87.07" y="373.68" font-size="13" fill="#fff"></text>
       <text id="cvPct" class="cvm" x="302.93" y="373.68" text-anchor="end" font-size="16" fill="#fff">0%</text>
@@ -187,8 +189,9 @@ g.pb.pop{animation:pbpop .3s ease-out}
           <text id="cvCtaTxt" class="cvi" x="195" y="407.23" text-anchor="middle" font-size="15" font-weight="600" fill="#26344E">Let's Explore!</text>
         </g>
       </g>
-      <text id="cvEye" class="cvi" x="195" y="472.6" text-anchor="middle" font-size="13.3" fill="#F3EDE1">ARE GETTING MARRIED</text>
-      <text id="cvDate" class="cvi" x="195" y="516.63" text-anchor="middle" font-size="42" font-weight="700" fill="#F3EDE1">20.12.2027</text>
+      </g>
+      <text id="cvEye" class="cvi" x="195" y="331.6" text-anchor="middle" font-size="13.3" fill="#F3EDE1">ARE GETTING MARRIED</text>
+      <text id="cvDate" class="cvi" x="195" y="375.6" text-anchor="middle" font-size="42" font-weight="700" fill="#F3EDE1">20.12.2027</text>
     </svg>
   </section>
 
@@ -1262,7 +1265,7 @@ document.getElementById("v-result").addEventListener("click",e=>{
 
 // ---- Cover -> Home: yellow blooms out of the button, then shrinks around the Home tab ----
 let COVER_OFFSET_Y=0;
-const CTA_X=195, CTA_Y=401.6, BLOOM_R=520;   // centre of the new "Let's Explore!" pill (Cover design 1__Trang_chinh-2.ai); 520 > farthest corner (~483)
+const CTA_X=195, CTA_Y=433.5, BLOOM_R=520;   // centre of the new "Let's Explore!" pill (Cover design 1__Trang_chinh-2.ai); 520 > farthest corner (~483)
 const ease=p=>p<.5?4*p*p*p:1-Math.pow(-2*p+2,3)/2;
 // Animate only the outer Safari/page surround; keep the browser toolbar tint fixed.
 function tweenShellBackground(from,to,duration,ef){
@@ -1419,7 +1422,7 @@ function coverGo(){
   const an=(el,kf,o)=>el.animate(kf,Object.assign({fill:"forwards"},o));
   function tween(ms,ease,step,done){ const g=gen,t0=performance.now();
     (function f(now){ if(g!==gen) return; const p=Math.min(1,(now-t0)/ms); step(ease(p)); if(p<1) requestAnimationFrame(f); else if(done) done(); })(t0); }
-  function fillSet(w){ const f=$("cvFill"), r=Math.min(BAR_R,w/2); f.setAttribute("width",w.toFixed(2)); f.setAttribute("rx",r.toFixed(2)); f.setAttribute("ry",r.toFixed(2)); }
+  function fillSet(w){ const f=$("cvFill"), r=Math.min(BAR_R,w/2); f.setAttribute("width",w.toFixed(2)); f.setAttribute("rx",r.toFixed(2)); f.setAttribute("ry",r.toFixed(2)); $("cvNameRev").setAttribute("width",w.toFixed(2)); }
   svg.addEventListener("touchmove",e=>e.preventDefault(),{passive:false});   // non-scrolling screen (iOS rubber-band too)
   $("v-home").addEventListener("touchmove",e=>e.preventDefault(),{passive:false});   // Home does not scroll either (iOS rubber-band)
   const soon=$("v-soon");
@@ -1437,8 +1440,11 @@ function coverGo(){
     later(()=>{   // short hold on 100%, then the labels leave
       [$("cvLoad"),$("cvPct")].forEach(el=>an(el,[{opacity:1,transform:"translateY(0)"},{opacity:0,transform:"translateY(-6px)"}],{duration:260,easing:"ease-in"}));
       later(()=>{ typing=false;
+        // the names run up, the filled bar (the pill) comes down under the date: group centred on the screen
+        an($("cvTitleG"),[{transform:"translateY(0px)"},{transform:"translateY(-33.1px)"}],{duration:900,easing:OUT,fill:"forwards"});
+        an($("cvPillG"),[{transform:"translateY(0px)"},{transform:"translateY(32px)"}],{duration:900,easing:OUT,fill:"forwards"});
         // the filled bar is the pill: text springs in, pill gives a small spring
-        an($("cvCtaTxt"),[{opacity:0,transform:"translate(195px,402px) scale(.55) translate(-195px,-402px)"},{opacity:1,transform:"translate(195px,402px) scale(1) translate(-195px,-402px)"}],{duration:700,easing:SPRING});
+        an($("cvCtaTxt"),[{opacity:0,transform:"translate(195px,433px) scale(.55) translate(-195px,-433px)"},{opacity:1,transform:"translate(195px,433px) scale(1) translate(-195px,-433px)"}],{duration:700,easing:SPRING});
         an($("cvCtaIn"),[{transform:"scale(1)"},{transform:"scale(1.06)",offset:.35},{transform:"scale(1)"}],{duration:650,easing:"ease-out"});
         later(()=>{   // ARE GETTING MARRIED + date rise in
           const kf=[{opacity:0,transform:"translateY(18px)"},{opacity:1,transform:"translateY(0)"}];
@@ -1454,6 +1460,7 @@ function coverGo(){
     an($("cvBg"),[{opacity:0},{opacity:1}],{duration:600,easing:"ease-out"});          // 1) background colour first
     later(()=>{                                                                           // 2) title reveal + outline draws left -> right
       an($("cvTitle"),[{transform:"translateY(40px)"},{transform:"translateY(0)"}],{duration:800,easing:OUT});
+      an($("cvTitleY"),[{transform:"translateY(40px)"},{transform:"translateY(0)"}],{duration:800,easing:OUT});
       tween(600,E_OUT,e=>$("cvRevRect").setAttribute("width",(e*(BAR_W+4)).toFixed(2)));
       [$("cvLoad"),$("cvPct")].forEach(el=>an(el,[{opacity:0},{opacity:1}],{duration:300,delay:150}));
       later(typeLoop,250);
