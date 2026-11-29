@@ -2557,8 +2557,8 @@ body{background:#d9d9d9;display:flex;justify-content:center;-webkit-font-smoothi
 .dslide{position:absolute;top:0;width:390px;height:844px;overflow-y:hidden;overflow-x:hidden;scrollbar-width:none;touch-action:none;transform:translateY(-25.02px)}
 #v-dhead{transform:translateY(-25.02px);z-index:10}
 #v-list{transform:translateY(-13.4px)}
-#v-form,#v-preview{transform:translateY(-28.53px)}
-#nameIn,#msgIn,#fileIn,#xName,#xMsg,#xPhoto{margin-top:-28.53px}   /* the HTML fields and their X buttons move with the page */
+#s-form,#v-preview{transform:translateY(-28.53px)}
+   /* the HTML fields and their X buttons move with the page */
 .dslide::-webkit-scrollbar{display:none}
 .dslide svg{display:block}
 .gw{position:absolute;left:0;top:0;width:272.08px;display:flex;flex-direction:column;gap:16px;transform-origin:0 0}
@@ -2566,8 +2566,8 @@ body{background:#d9d9d9;display:flex;justify-content:center;-webkit-font-smoothi
 /* form fields (HTML inputs laid over the vector fields) */
 .fld{position:absolute;border:0;background:transparent;outline:none;font-family:"Cascadia Mono",monospace;color:#000;resize:none}
 .fld::placeholder{color:#CCCCCC;font-family:"Cascadia Mono",monospace;font-size:inherit}
-#nameIn{left:43.87px;top:226px;width:309.4px;height:26.5px;font-size:16px;transform:scale(0.905);transform-origin:0 0}
-#msgIn{left:43.87px;top:474px;width:338.1px;height:249.7px;font-size:16px;line-height:24.64px;transform:scale(0.905);transform-origin:0 0}
+#nameIn{left:43.87px;top:58.9px;width:309.4px;height:26.5px;font-size:16px;transform:scale(0.905);transform-origin:0 0}
+#msgIn{left:43.87px;top:306.9px;width:338.1px;height:249.7px;font-size:16px;line-height:24.64px;transform:scale(0.905);transform-origin:0 0}
 #fileIn{display:none}
 .press{transform-box:fill-box;transform-origin:center;cursor:pointer}
 .scr.anim{transition:transform .38s cubic-bezier(.32,.72,0,1)}
@@ -2584,13 +2584,16 @@ body{background:#d9d9d9;display:flex;justify-content:center;-webkit-font-smoothi
   </section>
   <section class="scr" id="s-detail"><div id="dtrack"><div id="dstage"></div></div><svg class="art" id="v-dhead" viewBox="0 0 390 844" style="pointer-events:none"></svg></section>
   <section class="scr" id="s-form">
-    <svg class="art" id="v-form" viewBox="0 0 390 844"></svg>
+    <svg class="art" id="v-form-head" viewBox="0 0 390 167.1" style="position:absolute;left:0;top:0;width:390px;height:167.1px;pointer-events:none"></svg>
+    <div id="formPane" style="position:absolute;left:0;top:167.1px;width:390px;bottom:calc(844px - var(--vis,844px));overflow-y:auto;overflow-x:hidden;touch-action:pan-y;scrollbar-width:none">
+    <svg class="art" id="v-form" viewBox="0 167.1 390 676.9" style="position:absolute;left:0;top:0;width:390px;height:676.9px"></svg>
     <input class="fld" id="nameIn" placeholder="Nhập tên của bạn" maxlength="40">
-    <button class="xbtn" id="xName" style="left:331px;top:228px" aria-label="Xóa tên"><span class="xicon"></span></button>
-    <button class="xbtn" id="xPhoto" style="left:331px;top:314px;visibility:hidden" aria-label="Bỏ ảnh"><span class="xicon"></span></button>
-    <button class="xbtn" id="xMsg" style="left:331px;top:470px;visibility:hidden" aria-label="Xóa lời chúc"><span class="xicon"></span></button>
+    <button class="xbtn" id="xName" style="left:331px;top:60.9px" aria-label="Xóa tên"><span class="xicon"></span></button>
+    <button class="xbtn" id="xPhoto" style="left:331px;top:146.9px;visibility:hidden" aria-label="Bỏ ảnh"><span class="xicon"></span></button>
+    <button class="xbtn" id="xMsg" style="left:331px;top:302.9px;visibility:hidden" aria-label="Xóa lời chúc"><span class="xicon"></span></button>
     <textarea class="fld" id="msgIn" placeholder="Viết gì đó cho hai đứa…"></textarea>
     <input type="file" id="fileIn" accept="image/*">
+    </div>
   </section>
   <section class="scr" id="s-preview"><svg class="art" id="v-preview" viewBox="0 0 390 844"></svg><div id="pvBand" style="position:absolute;left:0;top:189.54px;width:390px;height:285.95px;overflow:hidden;background:#B3B3B3;touch-action:none"></div></section>
   <section class="scr" id="s-done"><svg class="art" id="v-done" viewBox="0 0 390 844"></svg></section>
@@ -2921,7 +2924,7 @@ function updateX(){
 }
 function resetForm(){
   document.getElementById('nameIn').value=''; document.getElementById('msgIn').value='';
-  PHOTO=null; CROP_FORM=null; document.getElementById('v-form').innerHTML=formSVG(); updateX();
+  PHOTO=null; CROP_FORM=null; document.getElementById('v-form').innerHTML=formSVG(); document.getElementById('v-form-head').innerHTML=formSVG(); updateX();
 }
 
 /* ---------- DONE ---------- */
@@ -3329,7 +3332,7 @@ function show(name,arg,opt={}){
     }
   }
   if(name==='detail'){ openDetail(arg); }
-  if(name==='form' && from!=='preview'){ resetForm(); typeInto(document.getElementById('v-form'),['fh0','fh1'],['A little note from you','means a lot to us.'],'curF'); }   // coming back from the preview keeps what was written
+  if(name==='form' && from!=='preview'){ resetForm(); typeInto(document.getElementById('v-form-head'),['fh0','fh1'],['A little note from you','means a lot to us.'],'curF'); }   // coming back from the preview keeps what was written
   if(name==='done'){ const v=document.getElementById('v-done'); v.innerHTML=doneSVG(); glowDone(v); }
 }
 
@@ -3844,6 +3847,7 @@ document.getElementById('btnGmaps').addEventListener('click',e=>afterPress(e,()=
     if(!vv) return;
     var naturalBottom=nav.getBoundingClientRect().top-shift+810.4;   // the bar's own bottom (the wrapper is 844pt tall)
     var target=Math.min(0, vv.offsetTop+vv.height-8.5-naturalBottom);
+    try{ var fv=document.getElementById('fr-wishes'); if(fv&&fv.contentDocument) fv.contentDocument.documentElement.style.setProperty('--vis', Math.min(844,vv.height)+'px'); }catch(e){}   // the Wishes form pane fills the visible height
     if(Math.abs(target-shift)>0.05){
       shift=target;
       var t='0 '+shift.toFixed(2)+'px';
@@ -3863,7 +3867,7 @@ document.getElementById('btnGmaps').addEventListener('click',e=>afterPress(e,()=
   setInterval(function(){
     var fw=document.getElementById('fr-wishes'), inForm=false;
     try{ inForm = !!fw && fw.contentWindow.eval('CURRENT_SCREEN')==='form'; }catch(e){}
-    var lockNow = CURRENT==='location' || (CURRENT==='wishes' && !inForm) || CURRENT==='wedding';
+    var lockNow = CURRENT==='location' || CURRENT==='wishes' || CURRENT==='wedding';   // the Wishes form scrolls inside its own pane
     document.documentElement.classList.toggle('wd-lock',lockNow); document.body.classList.toggle('wd-lock',lockNow);
     var hide=subScreenOpen();
     nav.style.visibility=hide?'hidden':'';
