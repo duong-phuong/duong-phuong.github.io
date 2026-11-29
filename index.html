@@ -2589,7 +2589,7 @@ body{background:#d9d9d9;display:flex;justify-content:center;-webkit-font-smoothi
   <section class="scr" id="s-detail"><div id="dtrack"><div id="dstage"></div></div><svg class="art" id="v-dhead" viewBox="0 0 390 844" style="pointer-events:none"></svg></section>
   <section class="scr" id="s-form">
     <svg class="art" id="v-form-head" viewBox="0 0 390 167.1" style="position:absolute;left:0;top:0;width:390px;height:167.1px;pointer-events:none"></svg>
-    <div id="formPane" style="position:absolute;left:0;top:167.1px;width:390px;bottom:0;overflow-y:auto;overflow-x:hidden;touch-action:pan-y;scrollbar-width:none">
+    <div id="formPane" style="position:absolute;left:0;top:167.1px;width:390px;bottom:calc(845.89px - var(--vis,844px));overflow-y:auto;overflow-x:hidden;touch-action:pan-y;scrollbar-width:none">
     <svg class="art" id="v-form" viewBox="0 167.1 390 676.9" style="position:absolute;left:0;top:0;width:390px;height:676.9px"></svg>
     <input class="fld" id="nameIn" placeholder="Nhập tên của bạn" maxlength="40">
     <button class="xbtn" id="xName" style="left:331px;top:60.9px" aria-label="Xóa tên"><span class="xicon"></span></button>
@@ -2599,6 +2599,7 @@ body{background:#d9d9d9;display:flex;justify-content:center;-webkit-font-smoothi
     <input type="file" id="fileIn" accept="image/*">
     <div style="position:absolute;left:0;top:800px;width:1px;height:1px"></div>
     </div>
+    <svg class="art" id="formFoot" viewBox="0 763.44 390 35.42" style="position:absolute;left:0;top:calc(var(--vis,844px) + 8.11px);width:390px;height:35.42px;overflow:visible"></svg>
   </section>
   <section class="scr" id="s-preview"><svg class="art" id="v-preview" viewBox="0 0 390 844"></svg><div id="pvBand" style="position:absolute;left:0;top:189.54px;width:390px;height:285.95px;overflow:hidden;background:#B3B3B3;touch-action:none"></div></section>
   <section class="scr" id="s-done"><svg class="art" id="v-done" viewBox="0 0 390 844"></svg></section>
@@ -2907,12 +2908,17 @@ function formSVG(){
    + `<g data-photo="1">${photoPlaceholder()}</g>`
    + T(28.46,447.73,11.52,'code','#000','Gởi lời chúc cho hai đứa')
    + rect(28.46,463.44,333.94,262.39,'#F4F2ED',4.94)
-   + `<g data-go="list" class="press">${rect(28.95,763.44,160.84,35.42,'#F7F5F0',17.71)}${T(108.37,786.41,14,'inter','#333','Hủy',{w:400,anchor:'middle'})}</g>`
+
+  ;
+}
+function formFootSVG(){
+  return `<g data-go="list" class="press">${rect(28.95,763.44,160.84,35.42,'#F7F5F0',17.71)}${T(108.37,786.41,14,'inter','#333','Hủy',{w:400,anchor:'middle'})}</g>`
    + `<g data-submit="1" id="submitBtn" class="press">${rect(203.08,763.44,160.84,35.42,'#F6E600',17.71)}${sendBtnInner()}</g>`;
 }
 function photoPlaceholder(){
   return rect(28.46,308.76,333.94,100.56,'#F4F2ED',9.22,'stroke="#CCCCCC" stroke-width="0.66" stroke-dasharray="3.32 3.24"') + asset('photo_icon') + T(195.43,384.79,11.95,'code','#B3B3B3','Chọn ảnh',{anchor:'middle'});
 }
+
 function sendBtnInner(){
   MEASURE.font='400 14px '+FONT.inter; MEASURE.letterSpacing='0px';
   const tw=MEASURE.measureText('Gởi lời chúc').width, hw=A.heart_btn.w, gap=6;
@@ -2929,7 +2935,7 @@ function updateX(){
 }
 function resetForm(){
   document.getElementById('nameIn').value=''; document.getElementById('msgIn').value='';
-  PHOTO=null; CROP_FORM=null; document.getElementById('v-form').innerHTML=formSVG().replace('fill="#FFFEF9"','fill="none"'); document.getElementById('v-form-head').innerHTML=formSVG(); updateX();
+  PHOTO=null; CROP_FORM=null; document.getElementById('v-form').innerHTML=formSVG().replace('fill="#FFFEF9"','fill="none"'); document.getElementById('v-form-head').innerHTML=formSVG(); document.getElementById('formFoot').innerHTML=formFootSVG(); updateX();
 }
 
 /* ---------- DONE ---------- */
@@ -3504,6 +3510,11 @@ document.getElementById('fileIn').addEventListener('change',e=>{
 });
 /* ---------- send animation: gooey merge, yellow circle, cream circle, success page ---------- */
 const FX_NS='http://www.w3.org/2000/svg', FX_C=196.4, FX_CY=781.15, FX_R0=17.71, FX_RF=812;
+function fxSync(f){   // the animation layer's origin is the footer's current top (the buttons are fixed above the toolbar)
+  const vis=parseFloat(getComputedStyle(document.documentElement).getPropertyValue('--vis'))||844;
+  const y0=763.44-(vis+8.11);
+  f.setAttribute('viewBox','0 '+y0.toFixed(2)+' 390 844');
+}
 function fxLayer(){
   let f=document.getElementById('submitFx');
   if(f) return f;
@@ -3532,9 +3543,11 @@ function startSubmitFx(){
   if(!sb){ alert('Chưa kết nối được máy chủ lời chúc. Vui lòng kiểm tra mạng và thử lại.'); return; }
   SEND_P=sendFromForm();
   const f=fxLayer();
+  // the buttons live in the scrolling form pane: the animation layer follows the same scroll offset
+  fxSync(f);
   const q=s=>f.querySelector(s);
   // the form's own buttons are replaced by the animation
-  const oldHide=[document.querySelector('#v-form [data-go="list"]'), document.getElementById('submitBtn')];
+  const oldHide=[document.querySelector('#formFoot [data-go="list"]'), document.getElementById('submitBtn')];
   oldHide.forEach(e=>{ if(e) e.style.opacity='0'; });
   // the send button's text and heart, as they sit on the form
   MEASURE.font='400 14px '+FONT.inter; MEASURE.letterSpacing='0px';
@@ -3552,6 +3565,7 @@ function startSubmitFx(){
   const setRect=(id,l,r)=>{ const e=q('#'+id); e.setAttribute('x',l.toFixed(2)); e.setAttribute('width',Math.max(0,r-l).toFixed(2)); };
   const frame=now=>{
     const e=now-t0;
+    fxSync(f);
     if(e<TA){
       const p=fxEase(e/TA);
       const hl=28.95+(FX_C-FX_R0-28.95)*p, hr=189.79+(FX_C+FX_R0-189.79)*p;
