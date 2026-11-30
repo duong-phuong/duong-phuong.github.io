@@ -3037,38 +3037,39 @@ function openZoom(k,opts={}){
     + `<svg width="390" height="844" viewBox="0 0 390 844" style="position:absolute;left:0;top:0;pointer-events:none"><g transform="translate(0 -25.02)"><g data-zoom-back class="press" style="pointer-events:auto;cursor:pointer;opacity:0;transition:opacity .2s"><rect x="10" y="60" width="62" height="60" fill="transparent"/>${ticket(27.59,78.24,26.27,24.02,'#F6E600')}${asset('back_icon')}</g></g></svg>`;
   document.getElementById('app').appendChild(layer);
   document.getElementById('v-dhead').style.opacity='0';
-  ZOOM={layer,slide,A,B,t:0,target:opts.drag?0:1,v:0.6,backOn:false,closing:false,lastTap:0,s:1,sv:0,sTarget:1,pinch:false,pts:new Map(),loop:false,suppressClick:0,d0:1,s0:1,drag:!!opts.drag,px:0,py:0,panned:false};
-  // two fingers: pinch to zoom the photo (1x to 5x) around the fingers, moving the two fingers also moves the photo; the zoom stays when they are lifted.
-  // one finger: drag the zoomed photo left / right / up / down.
+  ZOOM={layer,slide,A,B,t:0,target:opts.drag?0:1,v:0.6,backOn:false,closing:false,lastTap:0,s:1,sv:0,sTarget:1,pinch:false,pinchPrev:null,pts:new Map(),loop:false,suppressClick:0,drag:!!opts.drag,px:0,py:0,panned:false};
+  // Convert screen coordinates to the Wishes canvas so gestures remain accurate when the page is scaled.
+  const zoomPoint=e=>{ const r=layer.getBoundingClientRect(); return {x:(e.clientX-r.left)*390/Math.max(1,r.width),y:(e.clientY-r.top)*874/Math.max(1,r.height)}; };
+  const pinchMeasure=pts=>{ const a=[...pts.values()].slice(0,2); return {x:(a[0].x+a[1].x)/2,y:(a[0].y+a[1].y)/2,d:Math.hypot(a[0].x-a[1].x,a[0].y-a[1].y)}; };
+  // Two fingers pinch and move the photo; one finger pans it after zooming.
   layer.addEventListener('pointerdown',e=>{
-    const z=ZOOM; if(!z||z.closing) return;
-    z.pts.set(e.pointerId,{x:e.clientX,y:e.clientY});
-    if(!e.target.closest('[data-zoom-back]')){ try{ layer.setPointerCapture(e.pointerId); }catch(_){} }
-    if(z.pts.size===2){ z.pinch=true; z.panned=true; }
+    const z=ZOOM; if(!z||z.closing||e.target.closest('[data-zoom-back]')) return;
+    z.pts.set(e.pointerId,zoomPoint(e));
+    try{ layer.setPointerCapture(e.pointerId); }catch(_){}
+    if(z.pts.size===2){ z.pinch=true; z.panned=true; z.pinchPrev=pinchMeasure(z.pts); z.suppressClick=0; }
   });
   layer.addEventListener('pointermove',e=>{
     const z=ZOOM; if(!z||!z.pts.has(e.pointerId)) return;
-    const old=z.pts.get(e.pointerId);
+    const old=z.pts.get(e.pointerId), point=zoomPoint(e);
+    z.pts.set(e.pointerId,point);
     if(z.pinch && z.pts.size>=2){
-      const before=[...z.pts.values()], m0={x:(before[0].x+before[1].x)/2,y:(before[0].y+before[1].y)/2}, d0=Math.hypot(before[0].x-before[1].x,before[0].y-before[1].y);
-      z.pts.set(e.pointerId,{x:e.clientX,y:e.clientY});
-      const now=[...z.pts.values()], m1={x:(now[0].x+now[1].x)/2,y:(now[0].y+now[1].y)/2}, d1=Math.hypot(now[0].x-now[1].x,now[1].y-now[0].y);
-      const s1=Math.max(1,Math.min(5,z.s*d1/Math.max(10,d0))), r=s1/z.s, cx=195, cy=422;   // keep the point under the fingers fixed
-      z.px=(m1.x-cx)-r*((m0.x-cx)-z.px); z.py=(m1.y-cy)-r*((m0.y-cy)-z.py);
-      z.s=s1; z.sTarget=s1; zoomKick();
+      const prev=z.pinchPrev||pinchMeasure(z.pts), cur=pinchMeasure(z.pts);
+      const ratio=cur.d/Math.max(10,prev.d), s1=Math.max(1,Math.min(5,z.s*ratio)), r=s1/z.s, cx=195, cy=422;
+      z.px=(cur.x-cx)-r*((prev.x-cx)-z.px); z.py=(cur.y-cy)-r*((prev.y-cy)-z.py);
+      z.s=s1; z.sTarget=s1; z.pinchPrev=cur; zoomKick();
       return;
     }
-    z.pts.set(e.pointerId,{x:e.clientX,y:e.clientY});
     if(z.pts.size===1 && z.s>1.01 && z.t>0.98 && !z.drag){
-      z.px+=e.clientX-old.x; z.py+=e.clientY-old.y; z.panned=true; zoomKick();   // one finger moves the zoomed photo
+      z.px+=point.x-old.x; z.py+=point.y-old.y; z.panned=true; zoomKick();
     }
   });
   const endPts=e=>{
-    const z=ZOOM; if(!z) return; z.pts.delete(e.pointerId);
-    if(z.panned && z.pts.size===0){ z.panned=false; z.suppressClick=performance.now()+300; }
-    if(z.pinch && z.pts.size<2){ z.pinch=false; z.sTarget=Math.max(1,z.s); z.suppressClick=performance.now()+300; zoomKick(); }
+    const z=ZOOM; if(!z) return;
+    z.pts.delete(e.pointerId);
+    if(z.pinch && z.pts.size<2){ z.pinch=false; z.pinchPrev=null; z.sTarget=Math.max(1,z.s); z.suppressClick=performance.now()+100; zoomKick(); }
+    if(z.panned && z.pts.size===0){ z.panned=false; z.suppressClick=performance.now()+100; }
   };
-  layer.addEventListener('pointerup',endPts); layer.addEventListener('pointercancel',endPts);
+  layer.addEventListener('pointerup',endPts); layer.addEventListener('pointercancel',endPts); layer.addEventListener('lostpointercapture',endPts);
   zoomKick();
 }
 function zoomKick(){ if(ZOOM && !ZOOM.loop){ ZOOM.loop=true; requestAnimationFrame(zoomFrame); } }
@@ -3449,7 +3450,7 @@ document.addEventListener('click',e=>{
     if(e.target.closest('#zoomLayer')){
       const now=performance.now();
       if(ZOOM.suppressClick>now) return;
-      if(now-ZOOM.lastTap<320){ ZOOM.lastTap=0; if(ZOOM.s>1.05){ ZOOM.sTarget=1; ZOOM.sv=0; zoomKick(); } else closeZoom(); return; }
+      if(now-ZOOM.lastTap<320){ ZOOM.lastTap=0; if(ZOOM.s>1.05){ ZOOM.sTarget=1; ZOOM.sv=0; ZOOM.px=0; ZOOM.py=0; zoomKick(); } else closeZoom(); return; }
       ZOOM.lastTap=now; toggleZoomBack(); return;
     }
   }
