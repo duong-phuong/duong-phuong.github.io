@@ -2845,11 +2845,15 @@ function detailSVG(k){
   const contentH=Math.max(844, Math.ceil(lastBase+73.31+35.42*1.15+70));   // taller than the screen when the text is long
   const dy = hasArea ? 0 : (145.87+40)-478.12;               // no photo: the content starts where the photo was
   const clipY=515.77+dy;   // the region starts halfway between the date (494.07) and the first line (537.47)
-  const msgBlock=`<defs><clipPath id="${uidc}m"><rect x="0" y="${clipY.toFixed(2)}" width="390" height="148.23"/></clipPath></defs><g clip-path="url(#${uidc}m)"><g class="dMsgG" data-dy="${dy.toFixed(2)}" transform="translate(0,${dy.toFixed(2)})">${msg.map((l,n)=>T(38.2,537.47+n*20.33,13.28,'mono','#333',l)).join('')}</g></g>`;
-  const hasScroll=msg.length>7;   // only a text longer than 7 lines gets a scroll area and the fade
-  const Hc=Math.max(148.23, lastBase+14-clipY+3*20.33);   // three empty lines after the text, so the fade does not cover the last lines
-  const paneHtml=`<div class="dMsgPane" style="position:absolute;left:0;top:${clipY.toFixed(2)}px;width:390px;height:148.23px;overflow-y:auto;overflow-x:hidden;scrollbar-width:thin;scrollbar-color:#9a9a9a transparent;touch-action:pan-y"><div style="height:${Hc.toFixed(2)}px"></div></div>`;
-  const fadeHtml=`<div style="position:absolute;left:0;top:${(clipY+108.23).toFixed(2)}px;width:390px;height:40px;pointer-events:none;background:linear-gradient(rgba(255,254,249,0),#FFFEF9)"></div>`;
+  const btnTopDesign=763.44;   // the fixed button's top, in the page's coordinates
+  const regionBottom=hasArea ? clipY+148.23 : btnTopDesign-25;   // with a photo: the 7-line area; without: up to 25pt above the button
+  const regionH=regionBottom-clipY;
+  const lastY=lastBase+dy;   // where the last line sits on the page
+  const hasScroll=hasArea ? msg.length>7 : lastY+4>regionBottom;   // a scroll area only when the text does not fit
+  const Hc=Math.max(regionH, lastY+14+3*20.33-clipY);   // three empty lines after the text, so the fade does not cover the last lines
+  const msgBlock=`<defs><clipPath id="${uidc}m"><rect x="0" y="${clipY.toFixed(2)}" width="390" height="${regionH.toFixed(2)}"/></clipPath></defs><g clip-path="url(#${uidc}m)"><g class="dMsgG" data-dy="${dy.toFixed(2)}" transform="translate(0,${dy.toFixed(2)})">${msg.map((l,n)=>T(38.2,537.47+n*20.33,13.28,'mono','#333',l)).join('')}</g></g>`;
+  const paneHtml=`<div class="dMsgPane" style="position:absolute;left:0;top:${clipY.toFixed(2)}px;width:390px;height:${regionH.toFixed(2)}px;overflow-y:auto;overflow-x:hidden;scrollbar-width:thin;scrollbar-color:#9a9a9a transparent;touch-action:pan-y"><div style="height:${Hc.toFixed(2)}px"></div></div>`;
+  const fadeHtml=`<div style="position:absolute;left:0;top:${(regionBottom-40).toFixed(2)}px;width:390px;height:40px;pointer-events:none;background:linear-gradient(rgba(255,254,249,0),#FFFEF9)"></div>`;
   return `<svg width="390" height="${contentH}" viewBox="0 0 390 ${contentH}">`
    + rect(0,0,390,contentH,'#FFFEF9')
    + `<defs><clipPath id="${uidc}"><rect x="0" y="145.87" width="390" height="293.43"/></clipPath>
@@ -3256,11 +3260,7 @@ document.addEventListener('pointerdown',e=>{
   if(cardEl && CURRENT_SCREEN==='list'){
     const ci=+cardEl.dataset.card, g=CARD_GROUP[ci];
     if(Math.abs(CAR.x-g*PITCH)<12) target={kind:'card',ci};
-  } else if(CURRENT_SCREEN==='detail' && e.target.closest('#dtrack')){
-    const sl=e.target.closest('.dslide'), pn=sl&&sl.querySelector('.dMsgPane');
-    if(!pn) target={kind:'detail'};   // a short wish: swipe as before
-    else { const r=pn.getBoundingClientRect(); if(e.clientY<r.top-40) target={kind:'detail'}; }   // a scrolling wish: from its name down to the end of the text is for scrolling
-  }
+  } else if(CURRENT_SCREEN==='detail' && e.target.closest('#dtrack')) target={kind:'detail'};
   if(!target) return;
   LP={id:e.pointerId,x0:e.clientX,y0:e.clientY,kind:target.kind,ci:target.ci,armed:false,mode:null,ctrl:null,timer:null};
   LP.timer=setTimeout(()=>{ if(!LP) return; LP.armed=true; CAR.drag=null; DCAR.drag=null; LP_BLOCK=performance.now()+700; }, 350);
@@ -3442,9 +3442,6 @@ document.addEventListener('click',e=>{
 const dtrack=document.getElementById('dtrack');
 dtrack.addEventListener('pointerdown',e=>{
   if(e.pointerType==='mouse' && e.button!==0) return;
-  // a wish with a scrolling text: from its name down to the end of the text, the touch belongs to the text, not to the swipe
-  const sl=e.target.closest('.dslide'), pn=sl&&sl.querySelector('.dMsgPane');
-  if(pn && e.clientY>=pn.getBoundingClientRect().top-40) return;
   DCAR.drag={x0:e.clientX, s0:DCAR.x, t:[]}; DCAR.moved=false; DCAR.v=0; dtrack.classList.add('dragging');
 });
 window.addEventListener('pointermove',e=>{
