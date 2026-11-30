@@ -3014,7 +3014,7 @@ function openZoom(k,opts={}){
   const layer=document.createElement('div'); layer.id='zoomLayer';
   layer.style.cssText='position:absolute;left:0;top:0;width:390px;height:874px;overflow:hidden;z-index:14;contain:layout paint;touch-action:none;-webkit-user-select:none;user-select:none';
   layer.innerHTML=`<div id="zoomPhoto" style="position:absolute;left:0;top:0;overflow:hidden">${photo}</div>`
-    + `<svg width="390" height="844" viewBox="0 0 390 844" style="position:absolute;left:0;top:0;pointer-events:none"><g data-zoom-back class="press" style="pointer-events:auto;cursor:pointer;opacity:0;transition:opacity .2s"><rect x="10" y="60" width="62" height="60" fill="transparent"/>${ticket(27.59,78.24,26.27,24.02,'#F6E600')}${asset('back_icon')}</g></svg>`;
+    + `<svg width="390" height="844" viewBox="0 0 390 844" style="position:absolute;left:0;top:0;pointer-events:none"><g transform="translate(0 -25.02)"><g data-zoom-back class="press" style="pointer-events:auto;cursor:pointer;opacity:0;transition:opacity .2s"><rect x="10" y="60" width="62" height="60" fill="transparent"/>${ticket(27.59,78.24,26.27,24.02,'#F6E600')}${asset('back_icon')}</g></g></svg>`;
   document.getElementById('app').appendChild(layer);
   document.getElementById('v-dhead').style.opacity='0';
   ZOOM={layer,slide,A,B,t:0,target:opts.drag?0:1,v:0.6,backOn:false,closing:false,lastTap:0,s:1,sv:0,sTarget:1,pinch:false,pts:new Map(),loop:false,suppressClick:0,d0:1,s0:1,drag:!!opts.drag,px:0,py:0,panned:false};
@@ -3023,6 +3023,7 @@ function openZoom(k,opts={}){
   layer.addEventListener('pointerdown',e=>{
     const z=ZOOM; if(!z||z.closing) return;
     z.pts.set(e.pointerId,{x:e.clientX,y:e.clientY});
+    if(!e.target.closest('[data-zoom-back]')){ try{ layer.setPointerCapture(e.pointerId); }catch(_){} }
     if(z.pts.size===2){ z.pinch=true; z.panned=true; }
   });
   layer.addEventListener('pointermove',e=>{
@@ -3085,7 +3086,7 @@ function toggleZoomBack(){
 }
 function closeZoom(){
   if(!ZOOM||ZOOM.closing) return;
-  ZOOM.closing=true; ZOOM.target=0; ZOOM.sTarget=1; ZOOM.last=performance.now();
+  ZOOM.A=appRect(ZOOM.slide.querySelector('[data-zoom]')); ZOOM.closing=true; ZOOM.target=0; ZOOM.sTarget=1; ZOOM.last=performance.now();
   zoomKick();
 }
 
