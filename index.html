@@ -3296,7 +3296,9 @@ function endFly(){ const f=document.getElementById('flyBtn'); if(f) f.remove(); 
 function morphOpen(i){
   if(MORPHING) return;
   const el=document.querySelector(`[data-card="${i}"]`); if(!el) return;
-  const A=appRectOf(el);
+  // settle the carousel first: a card still sliding would start the flight from the wrong place
+  CAR.x=CAR.target; CAR.v=0;
+  const A=cardRestRect(i);
   DETAIL=i; openDetail(i);
   const cardNode=cloneCard(el), detailNode=cloneSlide(i);
   detailNode.querySelectorAll('[data-go="form"]').forEach(e=>{ e.style.display='none'; });   // the button flies instead
