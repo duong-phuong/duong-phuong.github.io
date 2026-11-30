@@ -3534,7 +3534,7 @@ document.getElementById('fileIn').addEventListener('change',e=>{
 const FX_NS='http://www.w3.org/2000/svg', FX_C=196.4, FX_CY=781.15, FX_R0=17.71, FX_RF=812;
 function fxSync(f){   // the animation layer's origin is the footer's current top (the buttons are fixed above the toolbar)
   const vis=parseFloat(getComputedStyle(document.documentElement).getPropertyValue('--vis'))||844;
-  const y0=763.44-(vis+8.11);
+  const y0=763.44-(vis+8.11)+28.53;   // +28.53: the form page (#s-form) sits 28.53px higher (its translateY), so the animation layer starts from the same place
   f.setAttribute('viewBox','0 '+y0.toFixed(2)+' 390 844');
 }
 function fxLayer(){
