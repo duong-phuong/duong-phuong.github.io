@@ -2551,6 +2551,7 @@ body{background:#d9d9d9;display:flex;justify-content:center;-webkit-font-smoothi
 .caret{animation:blink 1s steps(1) infinite}
 @keyframes blink{50%{opacity:0}}
 /* carousel: every card is the same size; the card in the middle is full size, the others are a little smaller */
+#swipeZone{position:absolute;left:0;right:0;top:176px;bottom:0;touch-action:none;cursor:grab;user-select:none}   /* swipe area: from under the headline down to 5px above the tab bar (the lower limit is checked on touch) */
 #track{position:absolute;left:0;top:207.5px;width:390px;height:352px;overflow:visible;touch-action:none;cursor:grab;user-select:none}
 #track.dragging{cursor:grabbing}
 #stage{position:absolute;left:0;top:0;width:390px;height:352px;will-change:transform}
@@ -2586,6 +2587,7 @@ body{background:#d9d9d9;display:flex;justify-content:center;-webkit-font-smoothi
 <div class="app" id="app">
   <section class="scr on" id="s-list">
     <svg class="art" id="v-list" viewBox="0 0 390 844"></svg>
+    <div id="swipeZone"></div>
     <div id="track"></div>
     <svg id="btnSvg" width="390" height="844" viewBox="0 0 390 844" style="position:absolute;left:0;top:0;pointer-events:none"><g id="btnG" style="pointer-events:none"></g></svg>
   </section>
@@ -3377,6 +3379,18 @@ track.addEventListener('pointerdown',e=>{
   CAR.drag={x0:e.clientX, s0:CAR.x, t:[]}; CAR.moved=false; CAR.v=0;
   track.classList.add('dragging');
 });
+const swipeZone=document.getElementById('swipeZone');
+function swipeBottom(){   // y (in this frame) of 5px above the top of the tab bar; the bar moves with Safari's toolbar, so it is read from the page
+  try{ const P=window.parent, nv=P.document.getElementById('navwrap'), fe=window.frameElement;
+    if(P!==window && nv && fe){ const r=nv.getBoundingClientRect(), fb=fe.getBoundingClientRect(); return (r.top+810.4-57.17)-fb.top-5; } }catch(e){}
+  return 753.23-5;
+}
+swipeZone.addEventListener('pointerdown',e=>{
+  if(e.pointerType==='mouse' && e.button!==0) return;
+  if(CURRENT_SCREEN!=='list' || MORPHING || e.clientY>swipeBottom()) return;
+  CAR.drag={x0:e.clientX, s0:CAR.x, t:[]}; CAR.moved=false; CAR.v=0;
+  track.classList.add('dragging');
+});
 window.addEventListener('pointermove',e=>{
   const d=CAR.drag; if(!d) return;
   const dx=e.clientX-d.x0; if(Math.abs(dx)>5) CAR.moved=true;
@@ -3557,6 +3571,35 @@ function fxLayer(){
   document.getElementById('app').appendChild(f);
   return f;
 }
+/* status bar + toolbar follow the send circles. The bars belong to the page around the frame, so their colour is set there:
+   every frame, the share of the top strip (status bar) and of the bottom strip (toolbar) covered by the yellow ring (yellow circle minus the cream circle inside it) gives the colour. */
+const FXB={yel:[246,230,0], cream:[255,254,249], topH:60, botH:90};
+let FXB_ST=null;
+function fxCover(cx,cy,r,W,y0,y1){   // fraction (0..1) of the strip [0,W] x [y0,y1] inside the circle
+  const N=48, h=y1-y0; let s=0;
+  for(let i=0;i<N;i++){ const dx=(i+.5)*W/N-cx; if(Math.abs(dx)>=r) continue; const hf=Math.sqrt(r*r-dx*dx), lo=Math.max(y0,cy-hf), hi=Math.min(y1,cy+hf); if(hi>lo) s+=(hi-lo)/h; }
+  return s/N;
+}
+function fxBars(f,rY,rC){
+  let P,fe; try{ P=window.parent; fe=window.frameElement; }catch(e){ return; }
+  if(!P||P===window||!fe) return;
+  const d=P.document, de=d.documentElement, W=P.innerWidth, H=P.innerHeight, fb=fe.getBoundingClientRect(), r=f.getBoundingClientRect();
+  const vb=f.getAttribute('viewBox').split(/\s+/).map(Number), sx=r.width/390, sy=r.height/844;
+  const cx=fb.left+r.left+FX_C*sx, cy=fb.top+r.top+(FX_CY-vb[1])*sy;                       // the circles' centre in the page's coordinates
+  const ring=(y0,y1)=>Math.max(0,fxCover(cx,cy,rY*sx,W,y0,y1)-fxCover(cx,cy,rC*sx,W,y0,y1));
+  const col=k=>FXB.cream.map((v,i)=>Math.round(v+(FXB.yel[i]-v)*k)), hex=c=>'#'+c.map(v=>v.toString(16).padStart(2,'0')).join('');
+  const hT=hex(col(ring(0,FXB.topH))), hB=hex(col(ring(H-FXB.botH,H)));
+  if(!FXB_ST){ FXB_ST=d.createElement('style'); FXB_ST.id='wsFxBars'; FXB_ST.textContent='body.safari-tab::before{background:var(--wsfx-top)!important}body.safari-tab::after{background:var(--wsfx-bot)!important}'; d.head.appendChild(FXB_ST); }
+  de.style.setProperty('--wsfx-top',hT); de.style.setProperty('--wsfx-bot',hB);
+  const m=d.getElementById('safariThemeColor'); if(m && m.getAttribute('content')!==hT) m.setAttribute('content',hT);
+}
+function fxBarsEnd(){   // the cream circle covers everything: the page's own colours take over again
+  let P; try{ P=window.parent; }catch(e){ return; } if(!P||P===window) return;
+  const d=P.document, de=d.documentElement;
+  if(FXB_ST){ FXB_ST.remove(); FXB_ST=null; }
+  de.style.removeProperty('--wsfx-top'); de.style.removeProperty('--wsfx-bot');
+  const m=d.getElementById('safariThemeColor'); if(m) m.setAttribute('content','#FFFEF9');
+}
 const fxEase=p=>p<0.5?4*p*p*p:1-Math.pow(-2*p+2,3)/2;
 const fxOut=p=>1-Math.pow(1-p,3);
 const fxIn=p=>p*p;
@@ -3603,8 +3646,10 @@ function startSubmitFx(){
     }
     if(e<TA+TC){
       const k=(e-TA)/TC;
-      q('#fxY').setAttribute('r',(FX_R0+(FX_RF-FX_R0)*fxOut(k)).toFixed(2));
-      q('#fxCr').setAttribute('r',(FX_RF*fxIn(k)).toFixed(2));
+      const rYk=FX_R0+(FX_RF-FX_R0)*fxOut(k), rCk=FX_RF*fxIn(k);
+      q('#fxY').setAttribute('r',rYk.toFixed(2));
+      q('#fxCr').setAttribute('r',rCk.toFixed(2));
+      fxBars(f,rYk,rCk);
       q('#fxTH').setAttribute('opacity','0'); q('#fxTG').setAttribute('opacity','0');
       setHeart(FX_C-heartNow, Math.max(0,1-k/0.35));
       requestAnimationFrame(frame);
@@ -3612,6 +3657,7 @@ function startSubmitFx(){
     }
     // the cream circle now covers the screen: the success page is shown and the animation is removed
     q('#fxY').setAttribute('r',FX_RF); q('#fxCr').setAttribute('r',FX_RF);
+    fxBarsEnd();
     const shownOk=()=>{
     f.style.visibility='hidden';
     q('#fxH').setAttribute('fill','#F6E600');
@@ -3910,7 +3956,7 @@ document.getElementById('btnGmaps').addEventListener('click',e=>afterPress(e,()=
     try{ inForm = !!fw && fw.contentWindow.eval('CURRENT_SCREEN')==='form'; }catch(e){}
     var lockNow = CURRENT==='location' || CURRENT==='wishes' || CURRENT==='wedding';   // the Wishes form scrolls inside its own pane
     document.documentElement.classList.toggle('wd-lock',lockNow); document.body.classList.toggle('wd-lock',lockNow);
-    var fc=(CURRENT==='wishes' && !!fw && fw.contentWindow.eval('CURRENT_SCREEN')==='form');
+    var fc=false; try{ fc=(CURRENT==='wishes' && !!fw && fw.contentWindow.eval('CURRENT_SCREEN')==='form'); }catch(e){}   // the Wishes frame may not have finished loading yet
     document.documentElement.classList.toggle('form-clear',fc); document.body.classList.toggle('form-clear',fc);
     try{ if(fw&&fw.contentDocument) fw.contentDocument.documentElement.classList.toggle('form-clear',fc); }catch(e){}
     if(fc){   // on the form, a scroll of the page or of the frame is put back at the top at once
