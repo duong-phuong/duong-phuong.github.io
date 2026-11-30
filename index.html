@@ -2648,8 +2648,8 @@ function arrowBtn(base,arrowKey,pillX,pillW,dy=0){
   MEASURE.font='600 12.49px '+FONT.inter; MEASURE.letterSpacing='0px';
   const tw=MEASURE.measureText('Viết lời chúc').width, aw=A[arrowKey].w, gap=9;
   const start=pillX+pillW/2-(tw+gap+aw)/2;
-  return T(start,base,12.49,'inter','#333','Viết lời chúc',{w:600})
-       + `<g transform="translate(${(start+tw+gap-A[arrowKey].x).toFixed(2)},0)">${A[arrowKey].parts.map(p=>`<path d="${p.d}" fill="#333333" stroke="#333333" stroke-width="0.75" stroke-linejoin="round" transform="translate(${A[arrowKey].x} ${(A[arrowKey].y+dy).toFixed(2)})"/>`).join('')}</g>`;
+  return T(start,base+1.5,12.49,'inter','#333','Viết lời chúc',{w:600})
+       + `<g transform="translate(${(start+tw+gap-A[arrowKey].x).toFixed(2)},0)">${A[arrowKey].parts.map(p=>`<path d="${p.d}" fill="#333333" stroke="#333333" stroke-width="0.75" stroke-linejoin="round" transform="translate(${A[arrowKey].x} ${(A[arrowKey].y+dy+1.5).toFixed(2)})"/>`).join('')}</g>`;
 }
 
 /* ---------- typewriter: the caret stays at the end when the text is done ---------- */
@@ -2861,8 +2861,11 @@ function buildDetailSlides(){
   document.getElementById('dstage').innerHTML=WISHES.map((w,k)=>`<div class="dslide" style="left:${k*390}px">${detailSVG(k)}</div>`).join('');
   DETAIL_DIRTY=false;
 }
+let DETAIL_PREP=-1;   // the wish whose detail header is already built
 function openDetail(i){
   DETAIL=i;
+  if(i===DETAIL_PREP && !DETAIL_DIRTY){ DCAR.x=DCAR.target=i*390; DCAR.v=0; return; }
+  DETAIL_PREP=i;
   if(DETAIL_DIRTY) buildDetailSlides();
   document.getElementById('v-dhead').innerHTML=rect(0,0,390,130,'#FFFEF9')+`<g data-go="list" class="press" style="pointer-events:auto;cursor:pointer">${ticket(27.59,78.24,26.27,24.02,'#F6E600')}${asset('back_icon')}</g>`
     + T(137.45,101.62,26.11,'mono','#333','Lời chúc',{w:600});
@@ -3140,7 +3143,7 @@ function runMorph(A,B,forward,cardNode,detailNode,onDone,onFrame){
     const a=220*(1-st.x)-2*0.9*Math.sqrt(220)*st.v; st.v+=a*dt; st.x+=st.v*dt;
     setFrame(st.x); if(onFrame) onFrame(st.x);
     if(Math.abs(st.x-1)>0.001||Math.abs(st.v)>0.01) requestAnimationFrame(f);
-    else { setFrame(1); if(onFrame) onFrame(1); m.remove(); MORPHING=false; if(onDone) onDone(); }
+    else { setFrame(1); if(onFrame) onFrame(1); MORPHING=false; if(onDone) onDone(); requestAnimationFrame(()=>requestAnimationFrame(()=>{ m.remove(); })); }
   })(last);
 }
 /* the morph layer: one element, shown and hidden */
@@ -3296,21 +3299,20 @@ function endFly(){ const f=document.getElementById('flyBtn'); if(f) f.remove(); 
 function morphOpen(i){
   if(MORPHING) return;
   const el=document.querySelector(`[data-card="${i}"]`); if(!el) return;
-  // settle the carousel first: a card still sliding would start the flight from the wrong place
+  // Freeze the carousel at its resting position, then measure the card's
+  // actual rendered box in #app coordinates (including iPhone Safari scaling).
   CAR.x=CAR.target; CAR.v=0;
-  const A=cardRestRect(i);
+  placeSlots();
+  const A=appRect(el);
   DETAIL=i; openDetail(i);
   const cardNode=cloneCard(el), detailNode=cloneSlide(i);
-  detailNode.querySelectorAll('[data-go="form"]').forEach(e=>{ e.style.display='none'; });   // the button flies instead
   document.querySelectorAll('.scr').forEach(sc=>sc.classList.remove('on'));   // the list leaves at once
   const sd=document.getElementById('s-detail'); sd.classList.add('on'); sd.style.opacity='0';   // prepared, invisible
-  const fromTop=BTN.x, toTop=detailBtnTop(i);
-  const setFly=flyButton(fromTop,toTop);
-  // the morph ends exactly where the real detail slide sits (measured, not assumed)
-  const realSlide=document.querySelector(`#dstage .dslide:nth-child(${i+1})`);
-  const realR=realSlide?appRect(realSlide):{x:0,y:-25.02,w:390,h:844};
-  // the copy already carries the 25.02 lift inside (runMorph), so its box is the unlifted slide box
-  runMorph(A,{x:realR.x,y:realR.y+25.02,w:390,h:844},true,cardNode,detailNode,()=>{ endFly(); sd.style.opacity=''; show('detail',i,{noSlide:true}); },t=>setFly(t));
+  const setFly=()=>{};   // the button is part of the copy, it moves with the page (no separate element to swap)
+  // Every detail slide uses its own 390px page coordinates. Do not use the
+  // strip's current DOM x-position here: dstage may still have the previous
+  // slide's transform for one frame, which sends this morph sideways.
+  runMorph(A,{x:0,y:0,w:390,h:844},true,cardNode,detailNode,()=>{ endFly(); sd.style.opacity=''; show('detail',i,{noSlide:true}); },t=>setFly(t));
 }
 function cardRestRect(i){           // where the card will rest in the list (centred, not scaled)
   const k=CARD_GROUP[i]; let top=CARD_TOP;
