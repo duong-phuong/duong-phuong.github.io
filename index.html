@@ -3441,6 +3441,9 @@ document.addEventListener('click',e=>{
 const dtrack=document.getElementById('dtrack');
 dtrack.addEventListener('pointerdown',e=>{
   if(e.pointerType==='mouse' && e.button!==0) return;
+  // a wish with a scrolling text: from its name down to the end of the text, the touch belongs to the text, not to the swipe
+  const sl=e.target.closest('.dslide'), pn=sl&&sl.querySelector('.dMsgPane');
+  if(pn && e.clientY>=pn.getBoundingClientRect().top-40) return;
   DCAR.drag={x0:e.clientX, s0:DCAR.x, t:[]}; DCAR.moved=false; DCAR.v=0; dtrack.classList.add('dragging');
 });
 window.addEventListener('pointermove',e=>{
