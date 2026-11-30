@@ -2846,6 +2846,7 @@ function detailSVG(k){
   const dy = hasArea ? 0 : (145.87+40)-478.12;               // no photo: the content starts where the photo was
   const clipY=515.77+dy;   // the region starts halfway between the date (494.07) and the first line (537.47)
   const msgBlock=`<defs><clipPath id="${uidc}m"><rect x="0" y="${clipY.toFixed(2)}" width="390" height="148.23"/></clipPath></defs><g clip-path="url(#${uidc}m)"><g class="dMsgG" data-dy="${dy.toFixed(2)}" transform="translate(0,${dy.toFixed(2)})">${msg.map((l,n)=>T(38.2,537.47+n*20.33,13.28,'mono','#333',l)).join('')}</g></g>`;
+  const hasScroll=msg.length>7;   // only a text longer than 7 lines gets a scroll area and the fade
   const Hc=Math.max(148.23, lastBase+14-clipY+3*20.33);   // three empty lines after the text, so the fade does not cover the last lines
   const paneHtml=`<div class="dMsgPane" style="position:absolute;left:0;top:${clipY.toFixed(2)}px;width:390px;height:148.23px;overflow-y:auto;overflow-x:hidden;scrollbar-width:thin;scrollbar-color:#9a9a9a transparent;touch-action:pan-y"><div style="height:${Hc.toFixed(2)}px"></div></div>`;
   const fadeHtml=`<div style="position:absolute;left:0;top:${(clipY+108.23).toFixed(2)}px;width:390px;height:40px;pointer-events:none;background:linear-gradient(rgba(255,254,249,0),#FFFEF9)"></div>`;
@@ -2861,7 +2862,7 @@ function detailSVG(k){
    + `<g data-heart="1" style="cursor:pointer"><g class="heartG">${asset('heart_detail')}</g></g>`
    + `</g>`
    + msgBlock + `</g>`
-   + `</svg>` + paneHtml + fadeHtml;
+   + `</svg>` + (hasScroll ? paneHtml + fadeHtml : '');
 }
 let DETAIL_DIRTY=true, LIST_DIRTY=true;
 function buildDetailSlides(){
