@@ -1287,9 +1287,29 @@ function tweenShellBackground(from,to,duration,ef){
     else { body.style.backgroundColor=to; app.style.backgroundColor=to; }
   })(t0);
 }
-function setDisc(x,y,r){ const st=document.getElementById("burst").style; st.left=(x-r).toFixed(2)+"px"; st.top=(y-r).toFixed(2)+"px"; st.width=st.height=(2*r).toFixed(2)+"px";
+function setDisc(x,y,r){ const st=document.getElementById("burst").style; st.left=(x-r).toFixed(2)+"px"; st.top=(y-r).toFixed(2)+"px"; st.width=st.height=(2*r).toFixed(2)+"px"; st.borderRadius="50%";
   const bt=document.getElementById("burstText"); if(bt.classList.contains("on")) bt.style.clipPath=`circle(${r.toFixed(2)}px at ${x.toFixed(2)}px ${y.toFixed(2)}px)`;   // circle wipe: the names are cut by the edge of the yellow circle
   barSync(x,y,r);
+}
+// Opening transition only: expand the yellow from the CTA as a horizontal pill.
+// The existing setDisc/burstAnim path remains unchanged for the closing circle.
+function setPill(x,y,w,h){
+  const st=document.getElementById("burst").style;
+  st.left=(x-w/2).toFixed(2)+"px"; st.top=(y-h/2).toFixed(2)+"px";
+  st.width=w.toFixed(2)+"px"; st.height=h.toFixed(2)+"px"; st.borderRadius=(h/2).toFixed(2)+"px";
+  const bt=document.getElementById("burstText");
+  if(bt.classList.contains("on")) bt.style.clipPath=`ellipse(${(w/2).toFixed(2)}px ${(h/2).toFixed(2)}px at ${x.toFixed(2)}px ${y.toFixed(2)}px)`;
+  barSync(x,y,Math.max(w,h)/2);
+}
+function pillAnim(x,y,dur,done){
+  const el=document.getElementById("burst"), t0=performance.now();
+  el.style.display="block";
+  (function f(now){
+    const p=Math.min(1,(now-t0)/dur), e=ease(p);
+    const w=215.86+(BLOOM_R*2-215.86)*e, h=35.88+(BLOOM_R*2-35.88)*e;
+    setPill(x,y,w,h);
+    if(p<1) requestAnimationFrame(f); else if(done) done();
+  })(t0);
 }
 /* ---- status bar + toolbar follow the circle frame by frame ----
    Every frame, from the exact circle that setDisc draws (centre x,y radius r) we measure how much of the top strip (status bar)
@@ -1387,7 +1407,7 @@ function coverGo(){
   const c={x:CTA_X,y:CTA_Y+COVER_OFFSET_Y};
   // 1) yellow spreads over the whole page; the outer surround follows the same 700 ms bloom.
   tweenShellBackground("#22324B","#FFE600",700,ease);
-  burstAnim({x:c.x,y:c.y,r:108},{x:c.x,y:c.y,r:BLOOM_R},700,()=>{
+  pillAnim(c.x,c.y,700,()=>{
     const shellApp=document.getElementById("app");
     const shellTheme=document.getElementById("safariThemeColor");
     // 2) "Dương" / "Phương" mask reveal, hold ~0.5s
