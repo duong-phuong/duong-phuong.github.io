@@ -2791,7 +2791,7 @@ function cardSVG(i){
     ${photo}
     ${T(CARD_M,30.57,17.12,'mono','#1A1A1A',w.name,{w:600})}
     ${T(CARD_M,42.55,8.27,'mono','#666',w.date)}
-    <g data-cheart="${i}" transform="rotate(0 ${cx.toFixed(2)} ${cy.toFixed(2)})"><g data-heart-card="${i}" style="cursor:pointer"><g transform="translate(${HEART_X.toFixed(2)},${HEART_Y.toFixed(2)})">${A.heart_list.parts.map(part).join('')}</g></g></g>
+    <g data-cheart="${i}" transform="rotate(0 ${cx.toFixed(2)} ${cy.toFixed(2)})"><g data-heart-motion="${cx.toFixed(2)},${cy.toFixed(2)}"><g data-heart-card="${i}" style="cursor:pointer"><g transform="translate(${HEART_X.toFixed(2)},${HEART_Y.toFixed(2)})">${A.heart_list.parts.map(part).join('')}</g></g></g></g>
     <g clip-path="url(#${clipId})">${m.msg.map((l,k)=>T(CARD_M,(m.base0+k*16.79).toFixed(2),10.97,'mono','#333',l)).join('')}</g>
     ${fade}
   </svg>`;
@@ -2812,6 +2812,7 @@ function renderTrack(){
   buildGroups();
   const t=document.getElementById('track');
   t.innerHTML=`<div id="stage">${GROUPS.map((g,k)=>`<div class="slot" data-slot="${k}" style="left:${(55.06+k*PITCH).toFixed(2)}px"><div class="gw">${g.map(ci=>cardSVG(ci)).join('')}</div></div>`).join('')}</div>`;
+  startWishHeartMotion(t);
   ACTIVE=CARD_GROUP[FOCUS_CARD]??0; CAR.x=CAR.target=ACTIVE*PITCH; CAR.v=0;
   BTN.x=buttonTarget(CAR.x); BTN.v=0;
   placeSlots();
@@ -2826,6 +2827,28 @@ function bounce(i){
     g.setAttribute('transform',`translate(${cx} ${cy}) scale(${o.x.toFixed(3)}) translate(${-cx} ${-cy})`);
     if(Math.abs(1-o.x)>0.002||Math.abs(o.v)>0.02) requestAnimationFrame(f); else g.removeAttribute('transform');
   })(last);
+}
+/* Repeating heart beat: reuse the original spring-pop physics, with a short pause between beats. */
+function startWishHeartMotion(root=document){
+  root.querySelectorAll('[data-heart-motion]').forEach(el=>{
+    if(el.__wishMotionStarted) return;
+    el.__wishMotionStarted=true;
+    const [cx,cy]=el.getAttribute('data-heart-motion').split(',').map(Number);
+    let x=1.55,v=0,last=performance.now(),restUntil=0;
+    (function frame(now){
+      if(!el.isConnected) return;
+      const dt=Math.min(0.033,Math.max(0,(now-last)/1000)); last=now;
+      if(restUntil && now<restUntil){ requestAnimationFrame(frame); return; }
+      if(restUntil){ x=1.55; v=0; restUntil=0; }
+      const k=380,z=0.34,c=2*z*Math.sqrt(k),a=k*(1-x)-c*v;
+      v+=a*dt; x+=v*dt;
+      el.setAttribute('transform',`translate(${cx} ${cy}) scale(${x.toFixed(3)}) translate(${-cx} ${-cy})`);
+      if(Math.abs(1-x)<=0.002 && Math.abs(v)<=0.02){
+        x=1; v=0; el.removeAttribute('transform'); restUntil=now+560;
+      }
+      requestAnimationFrame(frame);
+    })(last);
+  });
 }
 /* one frame: carousel spring, card scale/fade by distance, and the button following the card bottom */
 function carFrame(now){
@@ -2885,7 +2908,7 @@ function detailSVG(k){
    + T(38.2,478.12,20.72,'mono','#1A1A1A',w.name,{w:600})
    + T(38.2,494.07,10.02,'mono','#666',w.date)
    + `<circle class="glow" cx="${hx}" cy="${hy}" r="6" fill="url(#${uidc}g)" opacity="0"/>`
-   + `<g data-heart="1" style="cursor:pointer"><g class="heartG">${asset('heart_detail')}</g></g>`
+   + `<g data-heart="1" style="cursor:pointer"><g data-heart-motion="${hx.toFixed(2)},${hy.toFixed(2)}"><g class="heartG">${asset('heart_detail')}</g></g></g>`
    + `</g>`
    + msgBlock + `</g>`
    + `</svg>` + (hasScroll ? paneHtml + fadeHtml : '');
@@ -2893,6 +2916,7 @@ function detailSVG(k){
 let DETAIL_DIRTY=true, LIST_DIRTY=true;
 function buildDetailSlides(){
   document.getElementById('dstage').innerHTML=WISHES.map((w,k)=>`<div class="dslide" style="left:${k*390}px">${detailSVG(k)}</div>`).join('');
+  startWishHeartMotion(document.getElementById('dstage'));
   document.querySelectorAll('#dstage .dslide').forEach(sl=>{ const pn=sl.querySelector('.dMsgPane'), g=sl.querySelector('.dMsgG'); if(!pn||!g) return; const dy=+g.dataset.dy; pn.addEventListener('scroll',()=>g.setAttribute('transform',`translate(0,${(dy-pn.scrollTop).toFixed(2)})`)); });
   const dF=document.getElementById('dFoot'); if(dF) dF.innerHTML=`<g data-go="form" style="cursor:pointer">${viewBtn(763.44,'arrow_detail',651.11)}</g>`;
   DETAIL_DIRTY=false;
@@ -3837,13 +3861,15 @@ html,body{margin:0;height:100%;background:#FFFEF9;overflow:hidden}
 #panelG{opacity:0;transform:translateY(16px);transition:opacity .38s ease,transform .5s cubic-bezier(.32,.72,0,1)}
 #cardLayer text{user-select:none}
 #tabLayer{z-index:2}
+/* Location only: move the venue card cluster to 25px above the tab bar. */
+#cardLayer{transform:translateY(68.56px)}
 @keyframes chevA{0%,45%{fill:#F6E600}55%,100%{fill:#E6E6E6}}
 @keyframes chevB{0%,45%{fill:#E6E6E6}55%,100%{fill:#F6E600}}
 #cardLayer .chev1{animation:chevA 1.6s ease-in-out infinite}
 #cardLayer .chev2{animation:chevB 1.6s ease-in-out infinite}
 .pin{width:28px;height:36px;cursor:pointer}
 .maplibregl-canvas{outline:none}
-#routeBtns{position:absolute;left:0;top:0;width:390px;height:844px;pointer-events:none;z-index:2;opacity:0;transform:translateY(16px);visibility:hidden;transition:opacity .3s ease,transform .5s cubic-bezier(.32,.72,0,1),visibility 0s .5s}
+#routeBtns{position:absolute;left:0;top:68.56px;width:390px;height:844px;pointer-events:none;z-index:2;opacity:0;transform:translateY(16px);visibility:hidden;transition:opacity .3s ease,transform .5s cubic-bezier(.32,.72,0,1),visibility 0s .5s}
 #routeBtns.on{opacity:1;transform:none;visibility:visible;pointer-events:auto;transition:opacity .38s ease .08s,transform .5s cubic-bezier(.32,.72,0,1) .08s,visibility 0s}
 .rbtn{position:absolute;margin:0;padding:0;border:0;background:none;font:400 14px 'Cascadia Mono',monospace;cursor:pointer;-webkit-tap-highlight-color:transparent}
 .rbtn .rbg{position:absolute;left:0;top:0}
