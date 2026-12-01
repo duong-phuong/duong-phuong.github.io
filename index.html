@@ -8,7 +8,7 @@
 <style>
 @font-face{font-family:"Inter";src:url("fonts/Inter-VariableFont_slnt_wght.woff") format("woff");font-weight:100 900;font-display:swap}
 @font-face{font-family:"Cascadia Mono";src:url("fonts/CascadiaMono-VariableFont_wght.woff") format("woff");font-weight:200 700;font-display:swap}
-:root{--cream:#FFFAEC;--card:#FFFEF9;--card-on:#FFFBF2;--gray:#666;--yellow:#F6E600;--red:#F43C1E;--ink:#121212;--text:#333;--mono:"Cascadia Mono",ui-monospace,monospace;--sans:"Inter",system-ui,sans-serif}
+:root{--cream:#FFFAEC;--card:#FFFEF9;--card-on:#FFFBF2;--gray:#666666;--yellow:#F6E600;--red:#F43C1E;--ink:#121212;--text:#333333;--mono:"Cascadia Mono",ui-monospace,monospace;--sans:"Inter",system-ui,sans-serif}
 *{box-sizing:border-box;margin:0;padding:0}
 html,body{height:100%}
 body{background:#22324B;font-family:var(--sans);display:block;-webkit-font-smoothing:antialiased}
@@ -77,7 +77,7 @@ html:has(#v-cover.on),body:has(#v-cover.on),html:has(#v-home.on),body:has(#v-hom
 .lang [data-lang]{cursor:pointer}
 .lt{font-family:var(--mono);font-weight:500;font-kerning:none;white-space:pre}
 
-#burst{position:absolute;left:0;top:0;width:0;height:0;border-radius:50%;background:#FFE600;z-index:15;display:none;pointer-events:none}
+#burst{position:absolute;left:0;top:0;width:0;height:0;border-radius:50%;background:#F6E600;z-index:15;display:none;pointer-events:none}
 /* names revealed on the yellow (Cover -> Home) */
 #burstText{position:absolute;left:0;top:0;width:390px;height:844px;z-index:16;display:none;pointer-events:none;flex-direction:column;align-items:center;justify-content:center;text-align:center;color:var(--ink);font-family:var(--sans);font-weight:700;font-size:72px;line-height:76px;letter-spacing:-1px}
 #burstText.on{display:flex}
@@ -118,16 +118,16 @@ html:has(#v-quiz.on),body:has(#v-quiz.on){overflow:hidden;overscroll-behavior:no
 .qc .chip.dim{fill:#E4E4E4;stroke:none}
 .qc .ans{fill:#F6E600;cursor:pointer}
 .qc .ans.off{opacity:.45;cursor:default}
-.qc .tnum{font-family:"Cascadia Mono",monospace;font-size:14.24px;font-weight:400;fill:#999}
-.qc .tq{font-family:"Cascadia Mono",monospace;font-size:16.62px;font-weight:700;fill:#333}
-.qc .tchip{font-family:"Cascadia Mono",monospace;font-size:11.51px;font-weight:400;fill:#333;pointer-events:none}
+.qc .tnum{font-family:"Cascadia Mono",monospace;font-size:14.24px;font-weight:400;fill:#999999}
+.qc .tq{font-family:"Cascadia Mono",monospace;font-size:16.62px;font-weight:700;fill:#333333}
+.qc .tchip{font-family:"Cascadia Mono",monospace;font-size:11.51px;font-weight:400;fill:#333333;pointer-events:none}
 .qc .tchip.sel{fill:#FFFAEC}
 .qc .tchip.ok{fill:#121212}
-.qc .tchip.bad{fill:#333}
-.qc .tchip.dim{fill:#333}
-.qc .slash{stroke:#333;stroke-width:.66;fill:none;pointer-events:none}
-.qc .tans{font-family:"Cascadia Mono",monospace;font-size:11.41px;font-weight:700;fill:#333;pointer-events:none}
-.qc .tfb{font-family:"Cascadia Mono",monospace;font-size:11.5px;font-weight:400;fill:#333}
+.qc .tchip.bad{fill:#333333}
+.qc .tchip.dim{fill:#333333}
+.qc .slash{stroke:#333333;stroke-width:.66;fill:none;pointer-events:none}
+.qc .tans{font-family:"Cascadia Mono",monospace;font-size:11.41px;font-weight:700;fill:#333333;pointer-events:none}
+.qc .tfb{font-family:"Cascadia Mono",monospace;font-size:11.5px;font-weight:400;fill:#333333}
 #finish{position:sticky;bottom:0;display:none;padding:22px 0 150px;text-align:center}
 #finish:not(.ready){visibility:hidden;pointer-events:none}
 /* attention: soft glow pulse + a little wiggle-hop every few seconds (uses rotate/translate so the Push scale still works) */
@@ -180,15 +180,15 @@ g.pb.pop{animation:pbpop .3s ease-out}
         <clipPath id="cvRev"><rect id="cvRevRect" x="86" y="380" width="0" height="42"/></clipPath>
       </defs>
       <rect id="cvBg" width="390" height="844" fill="#22324B"/>
-      <g id="cvTitleG"><g clip-path="url(#cvTitleClip)"><text id="cvTitle" class="cvi" x="195" y="334.72" text-anchor="middle" font-size="24" font-weight="500" fill="#F3EDE1">Dương Phương</text></g><g clip-path="url(#cvNameClip)"><text id="cvTitleY" class="cvi" x="195" y="334.72" text-anchor="middle" font-size="24" font-weight="500" fill="#FFE600">Dương Phương</text></g></g>
+      <g id="cvTitleG"><g clip-path="url(#cvTitleClip)"><text id="cvTitle" class="cvi" x="195" y="334.72" text-anchor="middle" font-size="24" font-weight="500" fill="#F3EDE1">Dương Phương</text></g><g clip-path="url(#cvNameClip)"><text id="cvTitleY" class="cvi" x="195" y="334.72" text-anchor="middle" font-size="24" font-weight="500" fill="#F6E600">Dương Phương</text></g></g>
       <g id="cvPillG">
-      <rect id="cvOutline" x="87.24" y="383.8" width="215.52" height="35.55" rx="17.77" fill="none" stroke="#FFE600" stroke-width=".333" clip-path="url(#cvRev)"/>
+      <rect id="cvOutline" x="87.24" y="383.8" width="215.52" height="35.55" rx="17.77" fill="none" stroke="#F6E600" stroke-width=".333" clip-path="url(#cvRev)"/>
       <text id="cvLoad" class="cvm" x="87.07" y="373.68" font-size="13" fill="#fff"></text>
       <text id="cvPct" class="cvm" x="302.93" y="373.68" text-anchor="end" font-size="16" fill="#fff">0%</text>
-      <rect id="cvGlow" x="87.07" y="383.63" width="215.86" height="35.88" rx="17.94" ry="17.94" fill="#FFE600" filter="url(#cvGlowF)"/>
+      <rect id="cvGlow" x="87.07" y="383.63" width="215.86" height="35.88" rx="17.94" ry="17.94" fill="#F6E600" filter="url(#cvGlowF)"/>
       <g id="cta" class="pb" role="button" tabindex="0" aria-label="Let's Explore!">
         <g id="cvCtaIn">
-          <rect id="cvFill" clip-path="url(#cvPill)" x="87.07" y="383.63" width="0" height="35.88" rx="0" ry="0" fill="#FFE600"/>
+          <rect id="cvFill" clip-path="url(#cvPill)" x="87.07" y="383.63" width="0" height="35.88" rx="0" ry="0" fill="#F6E600"/>
           <text id="cvCtaTxt" class="cvi" x="195" y="407.23" text-anchor="middle" font-size="15" font-weight="600" fill="#26344E">Let's Explore!</text>
         </g>
       </g>
@@ -645,15 +645,15 @@ const HOME_HEART="M8.722 2.536C8.722 3.131 8.562 3.738 8.249 4.284C7.697 5.246 6
 function renderHome(animate){
   const h=HOME_T[LANG], esc=x=>x.replace(/&/g,"&amp;").replace(/</g,"&lt;").replace(/>/g,"&gt;");
   const vn=LANG==="vi", heartX=28.256+(h.sub.length+1)*7.7543, capX=194.765-h.cap.length*6.4804/2;
-  const para=h.p.map((l,i)=>`<text class="m4" x="26.798" y="${HOME_PY[i]}" font-size="14.2444" letter-spacing="-0.2849" fill="#666" id="hp${i}">${animate?"":esc(l)}</text>`).join("");
+  const para=h.p.map((l,i)=>`<text class="m4" x="26.798" y="${HOME_PY[i]}" font-size="14.2444" letter-spacing="-0.2849" fill="#666666" id="hp${i}">${animate?"":esc(l)}</text>`).join("");
   document.getElementById("homeSvg").innerHTML=`<svg width="390" height="844" viewBox="0 0 390 844" role="img" aria-label="Dương và Phương">
 <g transform="translate(299.598 67.085)">${langToggleInner(vn)}</g>
-<text class="m5" x="28.166" y="107.36" font-size="13.7012" letter-spacing="-0.274" fill="#666">${esc(h.sub)}</text>
+<text class="m5" x="28.166" y="107.36" font-size="13.7012" letter-spacing="-0.274" fill="#666666">${esc(h.sub)}</text>
 <g transform="translate(${heartX.toFixed(3)} 97.86)"><path class="hbeat" d="${HOME_HEART}" fill="#F43C1E"/></g>
-<text class="i7" x="26.798" y="152.94" font-size="40.0944" letter-spacing="-1.6038" fill="#333">Dương <tspan class="i6" font-size="23.7724" letter-spacing="-0.9509">${h.and}</tspan> Phương</text>
+<text class="i7" x="26.798" y="152.94" font-size="40.0944" letter-spacing="-1.6038" fill="#333333">Dương <tspan class="i6" font-size="23.7724" letter-spacing="-0.9509">${h.and}</tspan> Phương</text>
 ${para}
-<rect id="hCaret" x="26.798" y="${(HOME_PY[0]-11.8).toFixed(2)}" width="1.4" height="15.5" fill="#666" style="animation:hcaret .8s steps(1) infinite"/>
-<text class="m5" x="${capX.toFixed(3)}" y="641.53" font-size="11.8701" letter-spacing="-0.4748" fill="#333">${esc(h.cap)}</text>
+<rect id="hCaret" x="26.798" y="${(HOME_PY[0]-11.8).toFixed(2)}" width="1.4" height="15.5" fill="#666666" style="animation:hcaret .8s steps(1) infinite"/>
+<text class="m5" x="${capX.toFixed(3)}" y="641.53" font-size="11.8701" letter-spacing="-0.4748" fill="#333333">${esc(h.cap)}</text>
 </svg>`;
   hcInit();
   homeGate();
@@ -915,11 +915,11 @@ function stepSVG(){
       inner+=el("path",{d:`M${s.cx-4} ${s.cy-4}L${s.cx+4} ${s.cy+4}M${s.cx+4} ${s.cy-4}L${s.cx-4} ${s.cy+4}`,stroke:"#FFFAEC","stroke-width":1.6,"stroke-linecap":"round",fill:"none"});
     } else {
       inner+=el("circle",{cx:s.cx,cy:s.cy,r:s.r-0.4,fill:i===FOCUS?"#FFFAEC":"none",stroke:"#121212","stroke-width":0.8});
-      inner+=`<text x="${s.cx}" y="103.89" text-anchor="middle" font-family="Cascadia Mono" font-size="15.94" font-weight="700" fill="#333">${i+1}</text>`;
+      inner+=`<text x="${s.cx}" y="103.89" text-anchor="middle" font-family="Cascadia Mono" font-size="15.94" font-weight="700" fill="#333333">${i+1}</text>`;
     }
     if(FLIP && FLIP.i===i && st.ans){   // coin flip: number face -> tick / X face
       const P=flipPose(Math.max(0,Math.min(1,(performance.now()-FLIP.t0)/FLIP.dur)));
-      const front=el("circle",{cx:s.cx,cy:s.cy,r:s.r-0.4,fill:"none",stroke:"#121212","stroke-width":0.8})+`<text x="${s.cx}" y="103.89" text-anchor="middle" font-family="Cascadia Mono" font-size="15.94" font-weight="700" fill="#333">${i+1}</text>`;
+      const front=el("circle",{cx:s.cx,cy:s.cy,r:s.r-0.4,fill:"none",stroke:"#121212","stroke-width":0.8})+`<text x="${s.cx}" y="103.89" text-anchor="middle" font-family="Cascadia Mono" font-size="15.94" font-weight="700" fill="#333333">${i+1}</text>`;
       inner=`<g class="flipw" transform="${flipT(s,P)}"><g visibility="${P.back?"hidden":"visible"}">${front}</g><g visibility="${P.back?"visible":"hidden"}">${inner}</g></g>`;
     }
     g+=`<g class="pb" data-pk="s${i}" data-step="${i}" style="cursor:pointer">${inner}</g>`;
@@ -1063,7 +1063,7 @@ function renderResult(animate,hold){
   g+=`<g id="rFx"></g></g><g id="resNumW"${hid}><g id="resNum" clip-path="url(#resClip)">${resNumSVG(v0)}</g></g>`;
   g+=`<g id="rB0"${hid}><g class="pb" data-pk="r0">`;
   g+=el("path",{class:"",d:RES.soft.d,transform:`translate(${RES.soft.x},${RES.soft.y})`,fill:"#FFF7A9"});
-  g+=`<text x="${(RES.soft.x+RES.soft.w/2).toFixed(2)}" y="786.41" text-anchor="middle" font-family="Inter" font-size="15.48" font-weight="550" fill="#333">${score===10?(LANG==="vi"?"Vui đủ rồi":"Enough fun"):t("soft")}</text>`;
+  g+=`<text x="${(RES.soft.x+RES.soft.w/2).toFixed(2)}" y="786.41" text-anchor="middle" font-family="Inter" font-size="15.48" font-weight="550" fill="#333333">${score===10?(LANG==="vi"?"Vui đủ rồi":"Enough fun"):t("soft")}</text>`;
   g+=`</g></g><g id="rB1"${hid}><g class="pb" data-pk="r1">`;
   g+=el("path",{d:RES.hot.d,transform:`translate(${RES.hot.x},${RES.hot.y})`,fill:"#F43C1E"});
   g+=`${score===10?`${giftHeart(239.5,774.4,"#F6E600")}<text x="257.5" y="786.41" font-family="Inter" font-size="15.48" font-weight="550" fill="#FFFAEC">${LANG==="vi"?"Nhận quà":"Get gift"}</text>`:`<text x="245.47" y="786.41" font-family="Inter" font-size="15.48" font-weight="600" fill="#FFFAEC">${t("retry")}</text>`}`;
@@ -1337,7 +1337,7 @@ function barSync(x,y,r){
   }
   const top=barEl("shellTop","top:0;height:"+BAR_TOP_H+"px"), bot=barEl("shellBottom","bottom:0;height:"+BAR_BOT_H+"px");
   top.style.backgroundColor=hT; bot.style.backgroundColor=hB;   // average colour of each strip = what Safari samples
-  const g=y0=>`radial-gradient(circle ${r.toFixed(1)}px at ${cx.toFixed(1)}px ${(cy-y0).toFixed(1)}px, #FFE600 ${Math.max(0,r-0.6).toFixed(1)}px, ${hBg} ${(r+0.6).toFixed(1)}px)`;   // exact circle edge (translucent toolbar)
+  const g=y0=>`radial-gradient(circle ${r.toFixed(1)}px at ${cx.toFixed(1)}px ${(cy-y0).toFixed(1)}px, #F6E600 ${Math.max(0,r-0.6).toFixed(1)}px, ${hBg} ${(r+0.6).toFixed(1)}px)`;   // exact circle edge (translucent toolbar)
   top.style.backgroundImage=shrink?"none":g(0); bot.style.backgroundImage=g(H-BAR_BOT_H);
   if(hT!==BAR_LAST_HEX){ BAR_LAST_HEX=hT; const t=document.getElementById("safariThemeColor"); if(t) t.setAttribute("content",hT); }
 }
@@ -1406,7 +1406,7 @@ function coverGo(){
   if(BURSTING) return; BURSTING=true; BAR_MODE="grow"; BAR_T0=null;
   const c={x:CTA_X,y:CTA_Y+COVER_OFFSET_Y};
   // 1) yellow spreads over the whole page; the outer surround follows the same 700 ms bloom.
-  tweenShellBackground("#22324B","#FFE600",700,ease);
+  tweenShellBackground("#22324B","#F6E600",700,ease);
   pillAnim(c.x,c.y,700,()=>{
     const shellApp=document.getElementById("app");
     const shellTheme=document.getElementById("safariThemeColor");
@@ -1426,7 +1426,7 @@ function coverGo(){
         document.body.classList.add("safari-home");
         shellApp.classList.remove("safari-cover");
         shellApp.classList.add("safari-home");
-        tweenShellBackground("#FFE600","#FFFEF9",520,p=>p*p*(0.4+0.6*p));
+        tweenShellBackground("#F6E600","#FFFEF9",520,p=>p*p*(0.4+0.6*p));
         burstAnim(()=>({x:hx(),y:hy(),r:RF()}),()=>({x:hx(),y:hy(),r:CIRC_R-3}),520,()=>{
           const nb=document.getElementById("burstText"); nb.classList.remove("on"); nb.style.clipPath="";   // already fully cut away by now
           const t0=performance.now(), D=600, R1=CIRC_R-3, R2=CAPH/2;
@@ -1577,10 +1577,11 @@ if(document.fonts&&document.fonts.load){ document.fonts.load('650 11.68px Inter'
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <title>Dương & Phương · Wedding</title>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2/dist/umd/supabase.js"><\/script>
 <style>
 @font-face{font-family:"Inter";src:url("fonts/Inter-VariableFont_slnt_wght.woff") format("woff");font-weight:100 900;font-display:swap}
 @font-face{font-family:"Cascadia Mono";src:url("fonts/CascadiaMono-VariableFont_wght.woff") format("woff");font-weight:200 700;font-display:swap}
-:root{--cream:#FFFAEC;--card:#FFFEF9;--card-on:#FFFBF2;--gray:#666;--yellow:#F6E600;--red:#F43C1E;--ink:#121212;--text:#333;--mono:"Cascadia Mono",ui-monospace,monospace;--sans:"Inter",system-ui,sans-serif}
+:root{--cream:#FFFAEC;--card:#FFFEF9;--card-on:#FFFBF2;--gray:#666666;--yellow:#F6E600;--red:#F43C1E;--ink:#121212;--text:#333333;--mono:"Cascadia Mono",ui-monospace,monospace;--sans:"Inter",system-ui,sans-serif}
 *{box-sizing:border-box;margin:0;padding:0}
 html,body{height:100%}
 
@@ -1600,7 +1601,7 @@ button{font:inherit;color:inherit;background:none;border:0;cursor:pointer}
 /* ================= TAB WEDDING (tiền tố wd-) — khối CSS riêng, không đụng các tab khác ================= */
 @font-face{font-family:"WD Inter Tight";src:local("Inter Tight"),local("InterTight-Regular"),url("fonts/InterTight-VariableFont_wght.woff") format("woff");font-weight:100 900;font-display:swap}
 @font-face{font-family:"Cascadia Mono";font-style:italic;src:local("Cascadia Mono Italic"),url("fonts/CascadiaMono-Italic-VariableFont_wght.woff") format("woff");font-weight:200 700;font-display:swap}
-#v-wedding{--wd-bg:#FFFEF9;--wd-ink:#333;--wd-y:#F6E600;--wd-cream:#FFFBF2;--wd-e:cubic-bezier(.22,.8,.2,1);background:var(--wd-bg);overflow:hidden;color:var(--wd-ink)}
+#v-wedding{--wd-bg:#FFFEF9;--wd-ink:#333333;--wd-y:#F6E600;--wd-cream:#FFFBF2;--wd-e:cubic-bezier(.22,.8,.2,1);background:var(--wd-bg);overflow:hidden;color:var(--wd-ink)}
 #v-wedding,#v-wedding *{box-sizing:border-box}
 :where(#v-wedding) button{all:unset;display:block;cursor:pointer;box-sizing:border-box;-webkit-tap-highlight-color:transparent}
 #wd{position:absolute;inset:0;font-family:var(--sans);font-weight:600;letter-spacing:-.04em;-webkit-user-select:none;user-select:none}
@@ -1615,7 +1616,7 @@ button{font:inherit;color:inherit;background:none;border:0;cursor:pointer}
   mask:radial-gradient(circle var(--r) at 0 50%,#0000 calc(100% - .7px),#000 100%),radial-gradient(circle var(--r) at 100% 50%,#0000 calc(100% - .7px),#000 100%);
   mask-composite:intersect}
 .wd-tk{position:relative;height:var(--h);background:var(--bg,var(--wd-y));--r:calc(var(--h) * .13)}
-.wd-tk.off{--bg:#999}
+.wd-tk.off{--bg:#999999}
 .wd-tk.off::before{content:"";position:absolute;inset:.65px;background:var(--wd-bg);--r:calc((var(--h) - 1.3px) * .13)}
 .wd-tk>*{position:relative;z-index:1}
 
@@ -1627,7 +1628,7 @@ button{font:inherit;color:inherit;background:none;border:0;cursor:pointer}
 
 /* ---- Gallery ---- */
 .wd-gt{position:absolute;left:0;right:0;top:16.2px;text-align:center;font:600 33.2px/40px var(--mono);letter-spacing:-.04em}
-.wd-gc{position:absolute;left:30.8px;width:328.4px;height:191.6px;border-radius:4.98px;background:#666;overflow:hidden;cursor:pointer}
+.wd-gc{position:absolute;left:30.8px;width:328.4px;height:191.6px;border-radius:4.98px;background:#666666;overflow:hidden;cursor:pointer}
 .wd-gc img,.wd-th img,.wd-card img,.wd-img img{width:100%;height:100%;object-fit:cover;display:block;pointer-events:none}
 .wd-gcap{position:absolute;left:0;right:0;text-align:center;font:600 21.4px/26px var(--sans)}
 .wd-gsub{position:absolute;left:0;right:0;text-align:center;font:italic 600 12.3px/16px var(--mono)}
@@ -1641,11 +1642,11 @@ button{font:inherit;color:inherit;background:none;border:0;cursor:pointer}
 .wd-title{position:absolute;left:60px;right:60px;top:23.3px;text-align:center;font:600 26.1px/28px var(--mono);white-space:nowrap}
 
 /* ---- Tab Từng ảnh / Cả bộ ---- */
-.wd-tab{position:absolute;top:73.1px;width:87.529px;height:24.41px;display:flex;align-items:center;justify-content:center;font:600 14.6px/1 var(--mono);letter-spacing:-.06em;color:#333;white-space:nowrap}
+.wd-tab{position:absolute;top:73.1px;width:87.529px;height:24.41px;display:flex;align-items:center;justify-content:center;font:600 14.6px/1 var(--mono);letter-spacing:-.06em;color:#333333;white-space:nowrap}
 .wd-tab>span{position:relative;top:.57px}
-.wd-tab.off{color:#999}
+.wd-tab.off{color:#999999}
 .wd-tab .wd-tb{position:absolute;left:0;top:0;pointer-events:none;shape-rendering:geometricPrecision}
-.wd-tb-on path{fill:var(--wd-y)}.wd-tb-off path{fill:#999}
+.wd-tb-on path{fill:var(--wd-y)}.wd-tb-off path{fill:#999999}
 #wd .wd-tab.off .wd-tb-on,#wd .wd-tab:not(.off) .wd-tb-off{display:none}
 #wd-tab1{left:27.1835px}#wd-tab2{left:122.2724px}
 
@@ -1662,14 +1663,14 @@ button{font:inherit;color:inherit;background:none;border:0;cursor:pointer}
 .wd-chev{position:absolute;width:44px;height:60px;display:flex;align-items:center;justify-content:center;z-index:30}
 #wd-cl{left:32px;top:259.9px}#wd-cr{left:217px;top:259.9px}
 .wd-track{position:absolute;left:28.1px;top:464.3px;width:333.8px;height:3.35px;border-radius:1.7px;background:#B3B3B3}
-.wd-thumb{position:absolute;left:0;top:0;height:3.35px;width:10.13px;border-radius:1.7px;background:#666;transition:left .55s var(--wd-e)}
-.wd-viewing{position:absolute;width:69.6px;--h:19.4px;--bg:#333;color:var(--wd-y);display:flex;align-items:center;justify-content:center;font:600 13px/1 var(--mono);white-space:nowrap}
+.wd-thumb{position:absolute;left:0;top:0;height:3.35px;width:10.13px;border-radius:1.7px;background:#666666;transition:left .55s var(--wd-e)}
+.wd-viewing{position:absolute;width:69.6px;--h:19.4px;--bg:#333333;color:var(--wd-y);display:flex;align-items:center;justify-content:center;font:600 13px/1 var(--mono);white-space:nowrap}
 .wd-num{position:absolute;font:750 67.8px/68px "WD Inter Tight","Inter",system-ui,sans-serif;letter-spacing:.02em}
 #wd.wd-faketight .wd-num{letter-spacing:-0.031em}
 .wd-pt{position:absolute;font:600 22.7px/28px var(--sans);white-space:nowrap}
-.wd-open{position:absolute;right:28.1px;top:488.5px;width:138.4px;--h:38.6px;display:flex;align-items:center;justify-content:center;font:600 17.8px/1 var(--mono);color:#333;white-space:nowrap}
+.wd-open{position:absolute;right:28.1px;top:488.5px;width:138.4px;--h:38.6px;display:flex;align-items:center;justify-content:center;font:600 17.8px/1 var(--mono);color:#333333;white-space:nowrap}
 .wd-open>span{top:-.44px}
-.wd-like{position:absolute;right:28.1px;--bg:#333;display:flex;align-items:center;justify-content:flex-start;color:var(--wd-y);font-family:var(--mono);white-space:nowrap}
+.wd-like{position:absolute;right:28.1px;--bg:#333333;display:flex;align-items:center;justify-content:flex-start;color:var(--wd-y);font-family:var(--mono);white-space:nowrap}
 .wd-like.sm{top:534.5px;--h:38.51px;min-width:70.32px;padding:0 15px 0 16.6px;gap:9.65px;font-size:19.6px;line-height:1}
 .wd-like.lg{top:621.4px;--h:53.12px;min-width:97px;padding:0 20.7px 0 22.9px;gap:13.4px;font-size:27px;line-height:1}
 .wd-like svg{flex:none}
@@ -1688,13 +1689,13 @@ button{font:inherit;color:inherit;background:none;border:0;cursor:pointer}
 .wd-v-grid #wd-gridscroll{overflow-y:auto}   /* only the "Cả bộ" grid scrolls */
 .wd-gridin{display:grid;grid-template-columns:repeat(3,103.6px);column-gap:8.8px;row-gap:43px}
 .wd-cell{position:relative;height:174.13px;cursor:pointer}
-.wd-th{width:103.6px;height:130.54px;border-radius:4.94px;background:#666;overflow:hidden}
+.wd-th{width:103.6px;height:130.54px;border-radius:4.94px;background:#666666;overflow:hidden}
 .wd-cell .wd-tk{position:absolute;left:30.45px;top:146.4px;width:42.71px;--h:27.73px;display:flex;align-items:center;justify-content:center;font:600 23.7px/1 var(--mono);color:#000}
 .wd-cell .wd-tk>span{top:.69px}
 .wd-gfade{position:absolute;left:0;right:0;bottom:0;height:300px;pointer-events:none;background:linear-gradient(to bottom,rgba(255,254,249,0) 0%,rgba(255,254,249,.042) 11%,rgba(255,254,249,.154) 22%,rgba(255,254,249,.312) 33%,rgba(255,254,249,.494) 44%,rgba(255,254,249,.677) 55%,rgba(255,254,249,.837) 66%,rgba(255,254,249,.952) 77%,#FFFEF9 88.7%,#FFFEF9 100%)}
 
 /* ---- Chi tiết ảnh ---- */
-.wd-img{position:absolute;left:0;top:77.9px;width:390px;height:741.8px;background:#666;overflow:hidden;touch-action:pan-y}
+.wd-img{position:absolute;left:0;top:77.9px;width:390px;height:741.8px;background:#666666;overflow:hidden;touch-action:pan-y}
 .wd-shade{position:absolute;left:0;top:77.9px;width:390px;height:741.8px;pointer-events:none;transition:opacity .3s ease;background:linear-gradient(to bottom,rgba(0,0,0,0) 56.8%,rgba(0,0,0,.029) 63.7%,rgba(0,0,0,.069) 71.7%,rgba(0,0,0,.137) 79.7%,rgba(0,0,0,.225) 87.6%,rgba(0,0,0,.343) 95.6%,rgba(0,0,0,.402) 100%)}
 .wd-ph{position:absolute;inset:0;will-change:transform}
 /* cửa sổ số: mực cao 51px (y 8.5→59.4 trong dòng 68px); đường cắt trên cách mực 7px (cách Viewing 8.3px), đường cắt dưới cách mực 6px (cách tên ảnh 6.2px) */
@@ -2120,7 +2121,7 @@ if(document.fonts&&document.fonts.load){ document.fonts.load('650 11.68px Inter'
 <script>
 /* ================= TAB WEDDING — JS riêng (WD). Nối vào app qua 1 nhánh trong show(): WD.enter() ================= */
 (function(){
-  const N=20, KEY="wd-hearts-v1", DATE="20.12.2027", PLACE="TP. Hồ Chí Minh";
+  let N=20; const KEY="wd-hearts-v1", DATE="20.12.2027", PLACE="TP. Hồ Chí Minh";
   const $=id=>document.getElementById(id);
   const root=$("wd"), view=$("v-wedding"), app=$("app");
   const pad=n=>String(n).padStart(2,"0");
@@ -2130,11 +2131,42 @@ if(document.fonts&&document.fonts.load){ document.fonts.load('650 11.68px Inter'
     wedding:{t:{vi:"Ảnh cưới",en:"Wedding photos"},sub:"Our little world, in portraits.",name:"Wedding",cover:"",photos:[]},
     story:{t:{vi:"Phóng sự",en:"Photo story"},sub:"Every little moment, a memory to keep.",name:"Reportage",cover:"",photos:[]}
   };
-  Object.keys(ALB).forEach(k=>{
-    for(let i=0;i<N;i++) ALB[k].photos.push({
-      t:{vi:i?"Khoảnh khắc "+pad(i+1):"Lần đầu gặp",en:i?"Moment "+pad(i+1):"First meeting"},
-      src:"",date:DATE,place:PLACE});
-  });
+  function setFallbackPhotos(){
+    Object.keys(ALB).forEach(k=>{
+      ALB[k].photos=[];
+      for(let i=0;i<20;i++) ALB[k].photos.push({
+        t:{vi:i?"Khoảnh khắc "+pad(i+1):"Lần đầu gặp",en:i?"Moment "+pad(i+1):"First meeting"},
+        src:"",date:DATE,place:PLACE});
+    });
+  }
+  setFallbackPhotos();
+  async function loadPublishedAlbums(){
+    try{
+      if(!window.supabase?.createClient) return;
+      const client=window.supabase.createClient("https://ldqwjsiienhwbtlmmfbm.supabase.co","sb_publishable_sPT36MmZYsnfP8YrBapEpQ_mrw3uEui");
+      const {data,error}=await client.from("wedding_media_items")
+        .select("section,published_sort_order,published_is_cover,published_title_override,published_details,wedding_media(public_url,title,alt_text,shot_date,location)")
+        .eq("published",true).eq("published_is_visible",true)
+        .in("section",["wedding","story"]).order("published_sort_order",{ascending:true});
+      if(error){console.warn("Wedding albums could not be loaded:",error.message);return;}
+      ["wedding","story"].forEach(section=>{
+        const rows=(data||[]).filter(row=>row.section===section&&row.wedding_media&&row.wedding_media.public_url);
+        if(!rows.length) return;
+        const photos=rows.map(row=>{
+          const m=row.wedding_media||{}, d=row.published_details||{};
+          const vi=(row.published_title_override||m.title||"").trim();
+          const en=(d.title_en||m.title||vi).trim();
+          return {t:{vi:vi||"Khoảnh khắc",en:en||vi||"Moment"},src:m.public_url,date:d.date||m.shot_date||"",place:d.place||m.location||"",alt:m.alt_text||vi||"Wedding photo",crop:d};
+        });
+        ALB[section].photos=photos;
+        const coverIndex=rows.findIndex(row=>row.published_is_cover);
+        ALB[section].cover=photos[Math.max(0,coverIndex)]?.src||photos[0]?.src||"";
+      });
+      N=ALB[S.album]?.photos.length||20;
+      S.i=Math.min(S.i,Math.max(0,N-1));
+      buildCards(); buildGrid(); layout(true); paintInfo(); applyText(); paint();
+    }catch(err){console.warn("Wedding albums could not be loaded:",err);}
+  }
   const TX={vi:{viewing:"Đang xem",open:"Xem ảnh này",one:"Từng ảnh",all:"Cả bộ"},
             en:{viewing:"Viewing",open:"View photo",one:"Single",all:"All"}};
   const lang=()=>(typeof LANG!=="undefined"&&LANG==="en")?"en":"vi";
@@ -2248,7 +2280,7 @@ if(document.fonts&&document.fonts.load){ document.fonts.load('650 11.68px Inter'
     const a=ALB[S.album], p=a.photos[S.i], L=lang(), n=pad(S.i+1);
     $("wd-pt").textContent=p.t[L]; $("wd-pt2").textContent=p.t[L];
     $("wd-pos").textContent=n+" / "+N; $("wd-album").textContent=a.name; $("wd-date").textContent=p.date; $("wd-place").textContent=p.place;
-    $("wd-thumb").style.left=(S.i/(N-1)*(333.8-10.13))+"px";
+    $("wd-thumb").style.left=((N>1?S.i/(N-1):0)*(333.8-10.13))+"px";
     paintHearts(); alignTbl();
     setOdo($("wd-num"),n,!!anim&&S.scr==="main"&&S.sub==="car");     // trang chính: số trượt lên giống trang chi tiết
     setOdo($("wd-num2"),n,!!anim&&S.scr==="det");
@@ -2372,7 +2404,7 @@ if(document.fonts&&document.fonts.load){ document.fonts.load('650 11.68px Inter'
   }
   function openAlbum(id){            // Gallery → Từng ảnh
     navTo("main","car",()=>{
-      if(S.album!==id){ S.album=id; buildCards(); buildGrid(); }
+      if(S.album!==id){ S.album=id; N=ALB[id].photos.length||20; buildCards(); buildGrid(); }
       S.i=0; layout(true); paintInfo(); $("wd-gridscroll").scrollTop=0; S.ui=true;
     });
   }
@@ -2535,7 +2567,7 @@ if(document.fonts&&document.fonts.load){ document.fonts.load('650 11.68px Inter'
   window.WD={
     enter(){ endPush(); S.scr="gal"; S.ui=true; applyText(); paint(); },
     albums:ALB,
-    _set(o){ if(o.album&&o.album!==S.album){S.album=o.album;buildCards();buildGrid();} Object.assign(S,o); layout(true); paintInfo(); paintDet(); applyText(); paint(); }
+    _set(o){ if(o.album&&o.album!==S.album){S.album=o.album;N=ALB[o.album].photos.length||20;buildCards();buildGrid();} Object.assign(S,o); N=ALB[S.album].photos.length||20; S.i=Math.min(S.i,N-1); layout(true); paintInfo(); paintDet(); applyText(); paint(); }
   };
 
   /* thoát tab Wedding → trả thanh tab về bình thường */
@@ -2543,6 +2575,7 @@ if(document.fonts&&document.fonts.load){ document.fonts.load('650 11.68px Inter'
   if(document.fonts&&document.fonts.ready) document.fonts.ready.then(alignTbl);
   if(document.fonts&&document.fonts.load){ document.fonts.load('67px "WD Inter Tight"').then(f=>{ if(f&&f.length) root.classList.remove("wd-faketight"); }).catch(()=>{}); }
   buildCards(); buildGrid(); layout(true); paintInfo(); applyText(); paint();
+  loadPublishedAlbums();
 })();
 
 <\/script>
@@ -2673,7 +2706,7 @@ function arrowBtn(base,arrowKey,pillX,pillW,dy=0){
   MEASURE.font='600 12.49px '+FONT.inter; MEASURE.letterSpacing='0px';
   const tw=MEASURE.measureText('Viết lời chúc').width, aw=A[arrowKey].w, gap=9;
   const start=pillX+pillW/2-(tw+gap+aw)/2;
-  return T(start,base+1.5,12.49,'inter','#333','Viết lời chúc',{w:600})
+  return T(start,base+1.5,12.49,'inter','#333333','Viết lời chúc',{w:600})
        + `<g transform="translate(${(start+tw+gap-A[arrowKey].x).toFixed(2)},0)">${A[arrowKey].parts.map(p=>`<path d="${p.d}" fill="#333333" stroke="#333333" stroke-width="0.75" stroke-linejoin="round" transform="translate(${A[arrowKey].x} ${(A[arrowKey].y+dy+1.5).toFixed(2)})"/>`).join('')}</g>`;
 }
 
@@ -2707,10 +2740,10 @@ function viewBtn(pillTop,arrowKey,origTop){
 const HEAD_LIST=["Your words","will become","part of our story."];
 function listSVG(){
   return rect(0,0,390,844,'#FFFEF9')
-   + T(28.46,90.0,32,'inter','#333','',{w:700,id:'hl0'})
-   + T(28.46,124.3,32,'inter','#333','',{w:700,id:'hl1'})
-   + T(28.46,158.7,32,'inter','#333','',{w:700,id:'hl2'})
-   + T(0,181.98,32,'inter','#333','|',{w:400,id:'curL',cls:'caret'})
+   + T(28.46,90.0,32,'inter','#333333','',{w:700,id:'hl0'})
+   + T(28.46,124.3,32,'inter','#333333','',{w:700,id:'hl1'})
+   + T(28.46,158.7,32,'inter','#333333','',{w:700,id:'hl2'})
+   + T(0,181.98,32,'inter','#333333','|',{w:400,id:'curL',cls:'caret'})
    ;
 }
 /* one card: same layout for every card, so the photo lands on the same spot after a swipe */
@@ -2790,9 +2823,9 @@ function cardSVG(i){
     <defs><clipPath id="${clipId}"><rect x="0" y="0" width="${CARD_W}" height="${H.toFixed(2)}"/></clipPath></defs>
     ${photo}
     ${T(CARD_M,30.57,17.12,'mono','#1A1A1A',w.name,{w:600})}
-    ${T(CARD_M,42.55,8.27,'mono','#666',w.date)}
+    ${T(CARD_M,42.55,8.27,'mono','#666666',w.date)}
     <g data-cheart="${i}" transform="rotate(0 ${cx.toFixed(2)} ${cy.toFixed(2)})"><g data-heart-motion="${cx.toFixed(2)},${cy.toFixed(2)}"><g data-heart-card="${i}" style="cursor:pointer"><g transform="translate(${HEART_X.toFixed(2)},${HEART_Y.toFixed(2)})">${A.heart_list.parts.map(part).join('')}</g></g></g></g>
-    <g clip-path="url(#${clipId})">${m.msg.map((l,k)=>T(CARD_M,(m.base0+k*16.79).toFixed(2),10.97,'mono','#333',l)).join('')}</g>
+    <g clip-path="url(#${clipId})">${m.msg.map((l,k)=>T(CARD_M,(m.base0+k*16.79).toFixed(2),10.97,'mono','#333333',l)).join('')}</g>
     ${fade}
   </svg>`;
 }
@@ -2896,7 +2929,7 @@ function detailSVG(k){
   const lastY=lastBase+dy;   // where the last line sits on the page
   const hasScroll=hasArea ? msg.length>7 : lastY+4>regionBottom;   // a scroll area only when the text does not fit
   const Hc=Math.max(regionH, lastY+14+3*20.33-clipY);   // three empty lines after the text, so the fade does not cover the last lines
-  const msgBlock=`<defs><clipPath id="${uidc}m"><rect x="0" y="${clipY.toFixed(2)}" width="390" height="${regionH.toFixed(2)}"/></clipPath></defs><g clip-path="url(#${uidc}m)"><g class="dMsgG" data-dy="${dy.toFixed(2)}" transform="translate(0,${dy.toFixed(2)})">${msg.map((l,n)=>T(38.2,537.47+n*20.33,13.28,'mono','#333',l)).join('')}</g></g>`;
+  const msgBlock=`<defs><clipPath id="${uidc}m"><rect x="0" y="${clipY.toFixed(2)}" width="390" height="${regionH.toFixed(2)}"/></clipPath></defs><g clip-path="url(#${uidc}m)"><g class="dMsgG" data-dy="${dy.toFixed(2)}" transform="translate(0,${dy.toFixed(2)})">${msg.map((l,n)=>T(38.2,537.47+n*20.33,13.28,'mono','#333333',l)).join('')}</g></g>`;
   const paneHtml=`<div class="dMsgPane" style="position:absolute;left:0;top:${clipY.toFixed(2)}px;width:390px;height:${regionH.toFixed(2)}px;overflow-y:auto;overflow-x:hidden;scrollbar-width:thin;scrollbar-color:#9a9a9a transparent;touch-action:pan-y"><div style="height:${Hc.toFixed(2)}px"></div></div>`;
   const fadeHtml=`<div style="position:absolute;left:0;top:${(regionBottom-40).toFixed(2)}px;width:390px;height:40px;pointer-events:none;background:linear-gradient(rgba(255,254,249,0),#FFFEF9)"></div>`;
   return `<svg width="390" height="${contentH}" viewBox="0 0 390 ${contentH}">`
@@ -2906,7 +2939,7 @@ function detailSVG(k){
    + (!hasArea ? '' : `<g data-zoom="${k}" style="cursor:pointer">${(w.photo&&w.photo!=='ph'?`${imgTag(w,0,145.87,390,293.43,uidc)}`:rect(0,145.87,390,293.43,'#333333'))}</g>`)
    + `<g class="dtext"><g transform="translate(0,${dy.toFixed(2)})">`
    + T(38.2,478.12,20.72,'mono','#1A1A1A',w.name,{w:600})
-   + T(38.2,494.07,10.02,'mono','#666',w.date)
+   + T(38.2,494.07,10.02,'mono','#666666',w.date)
    + `<circle class="glow" cx="${hx}" cy="${hy}" r="6" fill="url(#${uidc}g)" opacity="0"/>`
    + `<g data-heart="1" style="cursor:pointer"><g data-heart-motion="${hx.toFixed(2)},${hy.toFixed(2)}"><g class="heartG">${asset('heart_detail')}</g></g></g>`
    + `</g>`
@@ -2928,7 +2961,7 @@ function openDetail(i){
   DETAIL_PREP=i;
   if(DETAIL_DIRTY) buildDetailSlides();
   document.getElementById('v-dhead').innerHTML=rect(0,0,390,130,'#FFFEF9')+`<g data-go="list" class="press" style="pointer-events:auto;cursor:pointer">${ticket(27.59,78.24,26.27,24.02,'#F6E600')}${asset('back_icon')}</g>`
-    + T(137.45,101.62,26.11,'mono','#333','Lời chúc',{w:600});
+    + T(137.45,101.62,26.11,'mono','#333333','Lời chúc',{w:600});
   DCAR.x=DCAR.target=i*390; DCAR.v=0;
 }
 let DCAR={x:0,v:0,target:0,drag:null,moved:false};
@@ -2962,9 +2995,9 @@ function glowAndPop(el){
 /* ---------- FORM ---------- */
 function formSVG(){
   return rect(0,0,390,844,'#FFFEF9')
-   + T(28.46,105.13,22.62,'inter','#333','',{w:700,id:'fh0'})
-   + T(28.46,129.43,22.62,'inter','#333','',{w:700,id:'fh1'})
-   + T(0,129.43,22.62,'inter','#333','|',{w:400,id:'curF',cls:'caret'})
+   + T(28.46,105.13,22.62,'inter','#333333','',{w:700,id:'fh0'})
+   + T(28.46,129.43,22.62,'inter','#333333','',{w:700,id:'fh1'})
+   + T(0,129.43,22.62,'inter','#333333','|',{w:400,id:'curF',cls:'caret'})
    + T(28.46,208.19,11.52,'code','#000','Tên người chúc')
    + rect(28.46,222.41,333.94,28.84,'#F4F2ED',4.94)
    + T(28.46,293.75,11.52,'code','#000','Hình để tụi con lưu lại (không bắt buộc)')
@@ -2975,7 +3008,7 @@ function formSVG(){
   ;
 }
 function formFootSVG(){
-  return `<g data-go="list" class="press">${rect(28.95,763.44,160.84,35.42,'#F7F5F0',17.71)}${T(108.37,786.41,14,'inter','#333','Hủy',{w:400,anchor:'middle'})}</g>`
+  return `<g data-go="list" class="press">${rect(28.95,763.44,160.84,35.42,'#F7F5F0',17.71)}${T(108.37,786.41,14,'inter','#333333','Hủy',{w:400,anchor:'middle'})}</g>`
    + `<g data-submit="1" id="submitBtn" class="press">${rect(203.08,763.44,160.84,35.42,'#F6E600',17.71)}${sendBtnInner()}</g>`;
 }
 function photoPlaceholder(){
@@ -2986,7 +3019,7 @@ function sendBtnInner(){
   MEASURE.font='400 14px '+FONT.inter; MEASURE.letterSpacing='0px';
   const tw=MEASURE.measureText('Gởi lời chúc').width, hw=A.heart_btn.w, gap=6;
   const start=203.08+160.84/2-(tw+gap+hw)/2;
-  return T(start,786.41,14,'inter','#333','Gởi lời chúc',{w:400})
+  return T(start,786.41,14,'inter','#333333','Gởi lời chúc',{w:400})
        + `<g transform="translate(${(start+tw+gap-A.heart_btn.x).toFixed(2)},0)">${asset('heart_btn')}</g>`;
 }
 const XBTN='<span class="xicon"></span>';
@@ -3009,9 +3042,9 @@ function doneSVG(){
    + `<circle id="doneGlow" cx="${cx}" cy="${cy}" r="120" fill="url(#doneGrad)" opacity="0.6"/>`
    + `<circle cx="${cx}" cy="${cy}" r="71.76" fill="#FFFEF9"/>`
    + `<g id="planeG">${asset('plane')}</g>`
-   + T(195,384.91,28.41,'inter','#333','Gởi thành công',{w:700,anchor:'middle'})
-   + T(195,414.43,14.85,'mono','#333','A Note for Two',{anchor:'middle'})
-   + `<g id="doneBtnMove" style="transform:translateY(var(--navShift,0px))"><g data-go="list" class="press">${rect(88.46,783.25,213.07,35.42,'#F6E600',17.71)}${T(195,806.22,15.48,'inter','#333','Đóng',{w:400,anchor:'middle'})}</g></g>`;
+   + T(195,384.91,28.41,'inter','#333333','Gởi thành công',{w:700,anchor:'middle'})
+   + T(195,414.43,14.85,'mono','#333333','A Note for Two',{anchor:'middle'})
+   + `<g id="doneBtnMove" style="transform:translateY(var(--navShift,0px))"><g data-go="list" class="press">${rect(88.46,783.25,213.07,35.42,'#F6E600',17.71)}${T(195,806.22,15.48,'inter','#333333','Đóng',{w:400,anchor:'middle'})}</g></g>`;
 }
 /* glow breathes outwards, then pulls back in, repeating; the plane floats up and down with a slight tilt */
 function glowDone(svg){
@@ -3596,9 +3629,9 @@ function formPhotoSVG(){
 function buildPreview(){
   document.getElementById('v-preview').innerHTML = rect(0,0,390,844,'#FFFEF9')
    + `<g data-pv-back class="press" style="pointer-events:auto;cursor:pointer">${ticket(27.59,78.24,26.27,24.02,'#F6E600')}${asset('back_icon')}</g>`
-   + T(195,107.6,26.11,'mono','#333','Xem trước',{w:400,anchor:'middle'})
+   + T(195,107.6,26.11,'mono','#333333','Xem trước',{w:400,anchor:'middle'})
    + T(195,501.5,10.79,'inter','#B3B3B3','Hình chỉ hiện trong vùng nét đứt',{w:400,anchor:'middle'})
-   + `<g data-pv-save class="press" style="pointer-events:auto;cursor:pointer">${rect(111.22,568.5,167.57,35.42,'#F6E600',17.71)}${T(195,591.5,20.28,'inter','#333','Lưu',{w:400,anchor:'middle'})}</g>`;
+   + `<g data-pv-save class="press" style="pointer-events:auto;cursor:pointer">${rect(111.22,568.5,167.57,35.42,'#F6E600',17.71)}${T(195,591.5,20.28,'inter','#333333','Lưu',{w:400,anchor:'middle'})}</g>`;
 }
 function pvRender(){
   const img=document.querySelector('#pvBand img'); if(!img||!PV) return;
@@ -3852,7 +3885,7 @@ html,body{margin:0;height:100%;background:#FFFEF9;overflow:hidden}
 #mapBox{position:absolute;left:0;top:0;width:390px;height:527.69px;background:#999999;overflow:hidden;
   transition:height .55s cubic-bezier(.32,.72,0,1)}
 #map{position:absolute;left:0;top:0;width:390px;height:844px}
-#attr{position:absolute;left:8px;bottom:6px;font:400 10px Inter,system-ui,sans-serif;color:#333;
+#attr{position:absolute;left:8px;bottom:6px;font:400 10px Inter,system-ui,sans-serif;color:#333333;
   background:rgba(255,255,255,.75);padding:1px 5px;border-radius:3px;pointer-events:none;z-index:2}
 .maplibregl-ctrl-attrib{display:none}
 .maplibregl-ctrl-top-right{top:50px;right:10px}
@@ -3861,15 +3894,15 @@ html,body{margin:0;height:100%;background:#FFFEF9;overflow:hidden}
 #panelG{opacity:0;transform:translateY(16px);transition:opacity .38s ease,transform .5s cubic-bezier(.32,.72,0,1)}
 #cardLayer text{user-select:none}
 #tabLayer{z-index:2}
-/* Location only: move the venue card cluster to 25px above the tab bar. */
-#cardLayer{transform:translateY(68.56px)}
+/* Location only: move the venue card cluster to 20px above the tab bar on mobile. */
+#cardLayer{transform:translateY(-46.69px)}
 @keyframes chevA{0%,45%{fill:#F6E600}55%,100%{fill:#E6E6E6}}
 @keyframes chevB{0%,45%{fill:#E6E6E6}55%,100%{fill:#F6E600}}
 #cardLayer .chev1{animation:chevA 1.6s ease-in-out infinite}
 #cardLayer .chev2{animation:chevB 1.6s ease-in-out infinite}
 .pin{width:28px;height:36px;cursor:pointer}
 .maplibregl-canvas{outline:none}
-#routeBtns{position:absolute;left:0;top:68.56px;width:390px;height:844px;pointer-events:none;z-index:2;opacity:0;transform:translateY(16px);visibility:hidden;transition:opacity .3s ease,transform .5s cubic-bezier(.32,.72,0,1),visibility 0s .5s}
+#routeBtns{position:absolute;left:0;top:-46.69px;width:390px;height:844px;pointer-events:none;z-index:2;opacity:0;transform:translateY(16px);visibility:hidden;transition:opacity .3s ease,transform .5s cubic-bezier(.32,.72,0,1),visibility 0s .5s}
 #routeBtns.on{opacity:1;transform:none;visibility:visible;pointer-events:auto;transition:opacity .38s ease .08s,transform .5s cubic-bezier(.32,.72,0,1) .08s,visibility 0s}
 .rbtn{position:absolute;margin:0;padding:0;border:0;background:none;font:400 14px 'Cascadia Mono',monospace;cursor:pointer;-webkit-tap-highlight-color:transparent}
 .rbtn .rbg{position:absolute;left:0;top:0}
@@ -3898,7 +3931,7 @@ html,body{margin:0;height:100%;background:#FFFEF9;overflow:hidden}
 
   <div id="routeBtns">
     <button id="btnGmaps" class="rbtn press" style="left:65.53px;top:553.72px;width:166.67px;height:29.55px;color:#000"><svg class="rbg" width="166.67" height="29.55" viewBox="0 0 166.67 29.55"><path d="M0 0L160 0L160 13.682599999999999C157.34487298 13.682599999999999 155.1926 15.834872979999998 155.1926 18.49C155.1926 21.145127019999997 157.34487298 23.297399999999996 160 23.297399999999996L160 36.98L0 36.98L0 23.297399999999996C2.6551270199999997 23.297399999999996 4.8073999999999995 21.145127019999997 4.8073999999999995 18.49C4.8073999999999995 15.834872979999998 2.6551270199999997 13.682599999999999 0 13.682599999999999Z" fill="#F6E600"/></svg><span>Mở Google Maps</span></button>
-    <button id="btnClose" class="rbtn press" style="left:246.11px;top:553.72px;width:78.36px;height:29.55px;color:#333"><svg class="rbg" width="78.36" height="29.55" viewBox="0 0 78.36 29.55"><path d="M0 0L160 0L160 13.682599999999999C157.34487298 13.682599999999999 155.1926 15.834872979999998 155.1926 18.49C155.1926 21.145127019999997 157.34487298 23.297399999999996 160 23.297399999999996L160 36.98L0 36.98L0 23.297399999999996C2.6551270199999997 23.297399999999996 4.8073999999999995 21.145127019999997 4.8073999999999995 18.49C4.8073999999999995 15.834872979999998 2.6551270199999997 13.682599999999999 0 13.682599999999999Z" fill="#E6E6E6"/></svg><span>Đóng</span></button>
+    <button id="btnClose" class="rbtn press" style="left:246.11px;top:553.72px;width:78.36px;height:29.55px;color:#333333"><svg class="rbg" width="78.36" height="29.55" viewBox="0 0 78.36 29.55"><path d="M0 0L160 0L160 13.682599999999999C157.34487298 13.682599999999999 155.1926 15.834872979999998 155.1926 18.49C155.1926 21.145127019999997 157.34487298 23.297399999999996 160 23.297399999999996L160 36.98L0 36.98L0 23.297399999999996C2.6551270199999997 23.297399999999996 4.8073999999999995 21.145127019999997 4.8073999999999995 18.49C4.8073999999999995 15.834872979999998 2.6551270199999997 13.682599999999999 0 13.682599999999999Z" fill="#E6E6E6"/></svg><span>Đóng</span></button>
   </div>
   <svg id="tabLayer" viewBox="0 0 390 844"><defs><filter id="tabShadow" x="-10%" y="-30%" width="120%" height="160%"><feDropShadow dx="0" dy="3" stdDeviation="3" flood-color="#000000" flood-opacity="0.12"/></filter></defs>
     <path d="M325.6 810.42 L64.4 810.42 C48.61 810.42 35.81 797.62 35.81 781.84 L35.81 781.84 C35.81 766.05 48.61 753.25 64.4 753.25 L325.6 753.25 C341.39 753.25 354.19 766.05 354.19 781.84 L354.19 781.84 C354.19 797.62 341.39 810.42 325.6 810.42" fill="#F6E600" filter="url(#tabShadow)"/><path d="M167.94 803.08 L167.94 803.08 C156.2 803.08 146.69 793.57 146.69 781.84 L146.69 781.84 C146.69 770.1 156.2 760.59 167.94 760.59 L167.94 760.59 C179.67 760.59 189.18 770.1 189.18 781.84 L189.18 781.84 C189.18 793.57 179.67 803.08 167.94 803.08" fill="#333333"/><path d="M178.06 778.42 C178.06 779.76 177.7 781.13 176.99 782.37 C175.75 784.54 173.22 787.88 168.3 791.39 L167.94 791.65 L167.57 791.39 C162.65 787.88 160.13 784.54 158.88 782.37 C157.68 780.28 157.48 777.79 158.34 775.71 C159.16 773.73 160.6 772.68 162.48 772.68 C165.54 772.68 167.17 773.87 167.94 774.69 C168.7 773.87 170.33 772.68 173.39 772.68 C175.28 772.68 176.71 773.73 177.54 775.71 C177.89 776.56 178.06 777.48 178.06 778.42" fill="#FFFAEC"/><path d="M219.05 803.08 L219.05 803.08 C207.32 803.08 197.81 793.57 197.81 781.84 L197.81 781.84 C197.81 770.1 207.32 760.59 219.05 760.59 L219.05 760.59 C230.78 760.59 240.3 770.1 240.3 781.84 L240.3 781.84 C240.3 793.57 230.78 803.08 219.05 803.08" fill="#333333"/><path d="M213.74 791.59 L214.22 791.59 L214.22 772.08 L213.74 772.08 C212.24 772.08 211.02 773.3 211.02 774.8 L211.02 788.87 C211.02 790.37 212.24 791.59 213.74 791.59 Z" fill="#FFFAEC"/><path d="M225.24 791.18 L225.24 786.53 L224.03 788.6 C223.92 788.81 223.73 788.98 223.51 789.08 L220.5 790.64 C220.32 790.73 220.12 790.78 219.94 790.78 C219.71 790.78 219.47 790.71 219.27 790.58 C218.9 790.34 218.69 789.91 218.73 789.46 L218.96 786.25 C218.97 786.07 219.03 785.88 219.13 785.71 L225.24 775.3 L225.24 772.49 C225.24 772.26 225.06 772.08 224.84 772.08 L215.03 772.08 L215.03 791.59 L224.84 791.59 C225.06 791.59 225.24 791.41 225.24 791.18" fill="#FFFAEC"/><path d="M229.57 773.54 C229.11 773.26 228.56 773.18 228.03 773.32 C227.51 773.46 227.07 773.79 226.79 774.26 L226.23 775.23 L229.73 777.28 L230.3 776.32 C230.87 775.35 230.54 774.1 229.57 773.54" fill="#FFFAEC"/><path d="M219.82 786.14 C219.79 786.19 219.77 786.25 219.77 786.31 L219.54 789.53 C219.52 789.68 219.59 789.82 219.71 789.9 C219.78 789.94 219.86 789.96 219.94 789.96 C220.0 789.96 220.07 789.95 220.12 789.92 L223.16 788.35 C223.23 788.31 223.29 788.26 223.33 788.19 L229.32 777.98 L225.81 775.93 Z" fill="#FFFAEC"/><path d="M138.07 781.83 C138.07 793.52 128.51 803.08 116.82 803.08 C105.14 803.08 95.58 793.52 95.58 781.83 C95.58 770.15 105.14 760.59 116.82 760.59 C128.51 760.59 138.07 770.15 138.07 781.83" fill="#333333"/><path d="M132.61 783.23 C132.61 783.58 132.34 783.92 131.93 783.92 C131.58 783.92 131.24 783.64 131.24 783.23 C131.24 782.75 131.1 782.34 130.9 782.0 C127.94 785.43 122.66 787.49 116.82 787.49 C110.99 787.49 105.7 785.43 102.75 782.0 C102.54 782.34 102.41 782.75 102.41 783.23 C102.41 783.58 102.13 783.92 101.72 783.92 C101.38 783.92 101.03 783.64 101.03 783.23 C101.03 781.17 102.75 779.46 104.81 779.46 C105.15 779.46 105.5 779.73 105.5 780.14 C105.5 780.49 105.22 780.83 104.81 780.83 C104.4 780.83 103.99 780.97 103.64 781.17 C106.32 784.33 111.26 786.25 116.82 786.25 C122.38 786.25 127.26 784.33 130.0 781.17 C129.66 780.97 129.25 780.83 128.84 780.83 C128.49 780.83 128.15 780.55 128.15 780.14 C128.15 779.8 128.43 779.46 128.84 779.46 C130.9 779.46 132.61 781.17 132.61 783.23" fill="#FFFAEC"/><path d="M112.08 774.02 C112.08 775.59 110.75 776.93 109.17 776.93 C107.6 776.93 106.26 775.59 106.26 774.02 C106.26 772.44 107.6 771.11 109.17 771.11 C110.75 770.98 112.08 772.32 112.08 774.02" fill="#FFFAEC"/><path d="M127.38 773.9 C127.38 775.47 126.04 776.81 124.47 776.81 C122.9 776.81 121.56 775.47 121.56 773.9 C121.56 772.32 122.9 770.98 124.47 770.98 C126.04 770.98 127.38 772.32 127.38 773.9" fill="#FFFAEC"/><path d="M65.71 803.08 L65.71 803.08 C53.97 803.08 44.46 793.57 44.46 781.84 L44.46 781.84 C44.46 770.1 53.97 760.59 65.71 760.59 L65.71 760.59 C77.44 760.59 86.95 770.1 86.95 781.84 L86.95 781.84 C86.95 793.57 77.44 803.08 65.71 803.08" fill="#333333"/><path d="M75.49 781.96 L75.49 788.82 C75.49 790.04 74.49 791.04 73.26 791.04 L70.46 791.04 C69.23 791.04 68.24 790.04 68.24 788.82 L68.24 786.11 C68.24 785.4 67.94 784.72 67.42 784.25 C66.89 783.76 66.2 783.53 65.48 783.59 C64.18 783.7 63.17 784.88 63.17 786.27 L63.17 788.82 C63.17 790.04 62.17 791.04 60.95 791.04 L58.15 791.04 C56.92 791.04 55.92 790.04 55.92 788.82 L55.92 781.96 C55.92 781.36 56.16 780.8 56.58 780.38 L64.47 772.49 C64.8 772.16 65.24 771.97 65.7 771.97 C66.17 771.97 66.61 772.16 66.94 772.49 L74.83 780.38 C75.26 780.8 75.49 781.36 75.49 781.96" fill="#FFFAEC"/><path d="M324.57 802.75 L270.17 802.75 C258.43 802.75 248.92 793.24 248.92 781.51 L248.92 781.51 C248.92 769.77 258.43 760.26 270.17 760.26 L324.57 760.26 C336.3 760.26 345.81 769.77 345.81 781.51 L345.81 781.51 C345.81 793.24 336.3 802.75 324.57 802.75" fill="#FFFAEC"/><path d="M270.5 780.68 C269.58 780.68 268.84 779.94 268.84 779.02 C268.84 778.11 269.58 777.36 270.5 777.36 C271.41 777.36 272.15 778.11 272.15 779.02 C272.15 779.94 271.41 780.68 270.5 780.68" fill="#333333"/><path d="M270.5 771.96 C266.6 771.96 263.43 775.13 263.43 779.02 C263.43 781.05 265.17 784.15 266.62 786.38 C267.56 787.83 268.41 788.96 268.82 789.5 C270.02 791.05 270.17 791.05 270.5 791.05 C270.82 791.05 270.97 791.05 272.17 789.5 C272.59 788.96 273.43 787.83 274.37 786.38 C275.83 784.15 277.56 781.05 277.56 779.02 C277.56 775.13 274.39 771.96 270.5 771.96" fill="#333333"/>
