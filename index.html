@@ -2125,6 +2125,11 @@ if(document.fonts&&document.fonts.load){ document.fonts.load('650 11.68px Inter'
   const $=id=>document.getElementById(id);
   const root=$("wd"), view=$("v-wedding"), app=$("app");
   const pad=n=>String(n).padStart(2,"0");
+  const cropPosition=p=>{
+    const d=p?.crop||{}, x=d.x==null?NaN:Number(d.x), y=d.y==null?NaN:Number(d.y);
+    return (Number.isFinite(x)?Math.max(0,Math.min(100,x)):50)+"% "+
+           (Number.isFinite(y)?Math.max(0,Math.min(100,y)):50)+"%";
+  };
 
   /* ---------- DỮ LIỆU: thay ảnh thật bằng photos[i].src (cover = ảnh thẻ ngoài Gallery) ---------- */
   const ALB={
@@ -2199,7 +2204,7 @@ if(document.fonts&&document.fonts.load){ document.fonts.load('650 11.68px Inter'
     const box=$("wd-cards"); box.innerHTML="";
     ALB[S.album].photos.forEach(p=>{
       const c=document.createElement("div"); c.className="wd-card nt";
-      c.innerHTML=(p.src?'<img src="'+p.src+'" alt="">':"")+'<div class="wd-tint"></div>';
+      c.innerHTML=(p.src?'<img src="'+p.src+'" alt="" style="object-position:'+cropPosition(p)+'">':"")+'<div class="wd-tint"></div>';
       box.appendChild(c);
     });
   }
@@ -2223,7 +2228,7 @@ if(document.fonts&&document.fonts.load){ document.fonts.load('650 11.68px Inter'
     const g=$("wd-gridin"); g.innerHTML="";
     ALB[S.album].photos.forEach((p,i)=>{
       const c=document.createElement("div"); c.className="wd-cell"; c.dataset.i=i;
-      c.innerHTML='<div class="wd-th">'+(p.src?'<img src="'+p.src+'" alt="">':"")+'</div><div class="wd-tk"><span>'+(i+1)+'</span></div>';
+      c.innerHTML='<div class="wd-th">'+(p.src?'<img src="'+p.src+'" alt="" style="object-position:'+cropPosition(p)+'">':"")+'</div><div class="wd-tk"><span>'+(i+1)+'</span></div>';
       g.appendChild(c);
     });
   }
@@ -2294,8 +2299,8 @@ if(document.fonts&&document.fonts.load){ document.fonts.load('650 11.68px Inter'
     endPhoto();
     const nw=document.createElement("div"); nw.className="wd-ph";
     nw.style.background=p.src?"#666666":(S.i%2?"#6b6b6b":"#666666");       // placeholder lệch nhẹ 2 tông để thấy chuyển động Push
-    if(p.src) nw.innerHTML='<img src="'+p.src+'" alt="">';
-    if(!dir||!host.lastElementChild){ host.innerHTML=""; host.appendChild(nw); setOdo($("wd-num2"),pad(S.i+1),false); return; }
+    if(p.src) nw.innerHTML='<img src="'+p.src+'" alt="" style="object-position:'+cropPosition(p)+'">';
+    if(!dir||!host.lastElementChild){ host.innerHTML=""; host.appendChild(nw); return; }
     const old=host.lastElementChild; host.appendChild(nw);
     const opt={duration:PUSH_MS,easing:PUSH_EASE,fill:"both"};
     const o=old.animate([{transform:"translateX(0)"},{transform:"translateX("+(-dir*100)+"%)"}],opt),
@@ -2409,7 +2414,7 @@ if(document.fonts&&document.fonts.load){ document.fonts.load('650 11.68px Inter'
     });
   }
   function setSub(sub){ navTo("main",sub); }                                           // Từng ảnh ⇄ Cả bộ
-  function openDet(from){ navTo("det",S.sub,()=>{ S.from=from; S.ui=true; paintDet(); }); }   // ảnh chính / ô trong lưới → Chi tiết
+  function openDet(from){ navTo("det",S.sub,()=>{ S.from=from; S.ui=true; paintInfo(false); paintDet(); }); }   // ảnh chính / ô trong lưới → Chi tiết
   function closeDet(){ navTo("main",S.from,()=>{ S.ui=true; }); }                      // X hoặc ← ở Chi tiết
   function step(d){ S.i=(S.i+d+N)%N; layout(); paintInfo(true); if(S.scr==="det"){ paintDet(d); detMotion(); } }
   function back(){ if(S.scr==="det") closeDet(); else if(S.scr==="main") navTo("gal",S.sub); }
