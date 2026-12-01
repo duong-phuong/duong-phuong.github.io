@@ -3037,7 +3037,7 @@ function openZoom(k,opts={}){
     + `<svg width="390" height="844" viewBox="0 0 390 844" style="position:absolute;left:0;top:0;pointer-events:none"><g transform="translate(0 -25.02)"><g data-zoom-back class="press" style="pointer-events:auto;cursor:pointer;opacity:0;transition:opacity .2s"><rect x="10" y="60" width="62" height="60" fill="transparent"/>${ticket(27.59,78.24,26.27,24.02,'#F6E600')}${asset('back_icon')}</g></g></svg>`;
   document.getElementById('app').appendChild(layer);
   document.getElementById('v-dhead').style.opacity='0';
-  ZOOM={layer,slide,A,B,t:0,target:opts.drag?0:1,v:0.6,backOn:false,closing:false,lastTap:0,s:1,sv:0,sTarget:1,pinch:false,pinchPrev:null,pts:new Map(),loop:false,suppressClick:0,drag:!!opts.drag,px:0,py:0,panned:false};
+  ZOOM={layer,slide,A,B,t:0,target:opts.drag?0:1,v:0.6,backOn:false,closing:false,lastTap:0,s:1,sv:0,sTarget:1,pinch:false,pinchPrev:null,pts:new Map(),loop:false,suppressClick:0,drag:!!opts.drag,px:0,py:0,panned:false,photoImg:layer.querySelector('#zoomPhoto img'),basePosX:w.crop?w.crop.x:0.5,basePosY:w.crop?w.crop.y:0.5,cropPanX:0,cropPanY:0};
   // Convert screen coordinates to the Wishes canvas so gestures remain accurate when the page is scaled.
   const zoomPoint=e=>{ const r=layer.getBoundingClientRect(); return {x:(e.clientX-r.left)*390/Math.max(1,r.width),y:(e.clientY-r.top)*874/Math.max(1,r.height)}; };
   const pinchMeasure=pts=>{ const a=[...pts.values()].slice(0,2); return {x:(a[0].x+a[1].x)/2,y:(a[0].y+a[1].y)/2,d:Math.hypot(a[0].x-a[1].x,a[0].y-a[1].y)}; };
@@ -3059,8 +3059,24 @@ function openZoom(k,opts={}){
       z.s=s1; z.sTarget=s1; z.pinchPrev=cur; zoomKick();
       return;
     }
-    if(z.pts.size===1 && z.s>1.01 && z.t>0.98 && !z.drag){
-      z.px+=point.x-old.x; z.py+=point.y-old.y; z.panned=true; zoomKick();
+    if(z.pts.size===1 && z.t>0.98 && !z.drag){
+      const dx=point.x-old.x, dy=point.y-old.y;
+      if(z.s>1.01){
+        z.px+=dx; z.py+=dy; z.panned=true; zoomKick();
+      } else if(z.photoImg && z.photoImg.naturalWidth>0 && z.photoImg.naturalHeight>0){
+        // At the first (double-tap) zoom, pan the image inside its cover-cropped frame.
+        // This reveals the portions cropped at the left/right or top/bottom without requiring pinch first.
+        const fit=Math.max(390/z.photoImg.naturalWidth,874/z.photoImg.naturalHeight);
+        const overflowX=Math.max(0,z.photoImg.naturalWidth*fit-390), overflowY=Math.max(0,z.photoImg.naturalHeight*fit-874);
+        if(overflowX>0){
+          z.cropPanX=Math.max(-z.basePosX*overflowX,Math.min((1-z.basePosX)*overflowX,z.cropPanX+dx));
+        }
+        if(overflowY>0){
+          z.cropPanY=Math.max(-z.basePosY*overflowY,Math.min((1-z.basePosY)*overflowY,z.cropPanY+dy));
+        }
+        z.photoImg.style.objectPosition=`${(overflowX>0?z.basePosX-z.cropPanX/overflowX:z.basePosX)*100}% ${(overflowY>0?z.basePosY-z.cropPanY/overflowY:z.basePosY)*100}%`;
+        if(overflowX>0||overflowY>0) z.panned=true;
+      }
     }
   });
   const endPts=e=>{
@@ -3450,7 +3466,7 @@ document.addEventListener('click',e=>{
     if(e.target.closest('#zoomLayer')){
       const now=performance.now();
       if(ZOOM.suppressClick>now) return;
-      if(now-ZOOM.lastTap<320){ ZOOM.lastTap=0; if(ZOOM.s>1.05){ ZOOM.sTarget=1; ZOOM.sv=0; ZOOM.px=0; ZOOM.py=0; zoomKick(); } else closeZoom(); return; }
+      if(now-ZOOM.lastTap<320){ ZOOM.lastTap=0; if(ZOOM.s>1.05){ ZOOM.sTarget=1; ZOOM.sv=0; ZOOM.px=0; ZOOM.py=0; ZOOM.cropPanX=0; ZOOM.cropPanY=0; if(ZOOM.photoImg) ZOOM.photoImg.style.objectPosition=`${ZOOM.basePosX*100}% ${ZOOM.basePosY*100}%`; zoomKick(); } else closeZoom(); return; }
       ZOOM.lastTap=now; toggleZoomBack(); return;
     }
   }
