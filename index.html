@@ -165,7 +165,6 @@ g.pb.pop{animation:pbpop .3s ease-out}
 </style>
 <style>#frames iframe{position:absolute;left:0;top:0;width:390px;height:844px;border:0;display:none}</style>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/lottie-web/5.12.2/lottie.min.js"></script>
-<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2/dist/umd/supabase.js"></script>
 </head>
 <body>
 <main class="screen" id="app" style="background-color:#22324B">
@@ -388,7 +387,7 @@ function drawNav(){
   }
   const paths=list=>{ const a=list.filter(x=>!x.hole), b=list.filter(x=>x.hole); return a.concat(b).map(x=>`<path d="${x.d}" fill="${x.fill}"/>`).join(""); };
   let g=`<g transform="translate(${capL.toFixed(2)},${CAP_TOP.toFixed(2)})">`;
-  g+=`<rect x="${CX.toFixed(2)}" y="0" width="${WD.toFixed(2)}" height="57.17" rx="28.58" fill="${WEDDING_CMS_PUBLISHED?.theme?.tabBarActiveBg||"#F6E600"}"/>`;
+  g+=`<rect x="${CX.toFixed(2)}" y="0" width="${WD.toFixed(2)}" height="57.17" rx="28.58" fill="#F6E600"/>`;
   let hits="", defs="";
   for(let i=4;i>=0;i--){   // draw right to left so Home stays on top and the others run out from under it
     const s=NAV_S.tabs[i], m=M[i];
@@ -409,13 +408,13 @@ function drawNav(){
     const cid="nclip"+i, pw=Math.max(w,CIRC_D);
     defs+=`<clipPath id="${cid}"><rect x="${Lx.toFixed(2)}" y="${CIRC_TOP}" width="${CIRC_D}" height="${CIRC_D}" rx="${CIRC_R}"/><rect x="${Ld.toFixed(2)}" y="${CIRC_TOP}" width="${Math.max(0.1,Rd-Ld).toFixed(2)}" height="${CIRC_D}" rx="${CIRC_R}"/></clipPath>`;
     g+=`<g transform="${tr}" opacity="${a.toFixed(3)}" clip-path="url(#${cid})">`;
-    g+=`<rect x="${Lx.toFixed(2)}" y="${CIRC_TOP}" width="${CIRC_D}" height="${CIRC_D}" rx="${CIRC_R}" fill="${WEDDING_CMS_PUBLISHED?.theme?.tabBarText||"#333333"}" opacity="${(1-p).toFixed(3)}"/>`;
-    if(p>0.001) g+=`<rect x="${Ld.toFixed(2)}" y="${CIRC_TOP}" width="${(Rd-Ld).toFixed(2)}" height="${CIRC_D}" rx="${CIRC_R}" fill="${WEDDING_CMS_PUBLISHED?.theme?.tabBarActiveBg||m.pillFill}" opacity="${p.toFixed(3)}"/>`;
+    g+=`<rect x="${Lx.toFixed(2)}" y="${CIRC_TOP}" width="${CIRC_D}" height="${CIRC_D}" rx="${CIRC_R}" fill="#333333" opacity="${(1-p).toFixed(3)}"/>`;
+    if(p>0.001) g+=`<rect x="${Ld.toFixed(2)}" y="${CIRC_TOP}" width="${(Rd-Ld).toFixed(2)}" height="${CIRC_D}" rx="${CIRC_R}" fill="${m.pillFill}" opacity="${p.toFixed(3)}"/>`;
     // label stays inside the pill while it opens: it is pushed left only if it would reach the pill edge
     const lx=Lx+m.labelRel;
     g+=`<g transform="translate(${(Lx-m.circRefX+m.cShift).toFixed(2)},0)" opacity="${(1-p).toFixed(3)}">${paths(m.circIcons)}</g>`;
     if(p>0.001) g+=`<g transform="translate(${(Lx-m.pillRefX+m.pShift).toFixed(2)},0)" opacity="${p.toFixed(3)}">${paths(m.pillIcons)}</g>`;
-    if(p>0.01) g+=`<text x="${lx.toFixed(2)}" y="${m.labelBase}" font-family="Inter" font-size="11.68" font-weight="650" fill="${WEDDING_CMS_PUBLISHED?.theme?.tabBarActiveText||m.labelColor}" opacity="${p.toFixed(3)}">${m.labelText}</text>`;
+    if(p>0.01) g+=`<text x="${lx.toFixed(2)}" y="${m.labelBase}" font-family="Inter" font-size="11.68" font-weight="650" fill="${m.labelColor}" opacity="${p.toFixed(3)}">${m.labelText}</text>`;
     g+=`</g>`;
   }
   g=g.replace('<rect x="'+CX.toFixed(2)+'" y="0" width=', '<defs>'+defs+'</defs><rect x="'+CX.toFixed(2)+'" y="0" width=');
@@ -625,8 +624,8 @@ try{const s=localStorage.getItem("lang"); if(s==="en"||s==="vi") LANG=s;}catch(e
 
 /* ============ HOME ============ */
 const HOME_T={
-  vi:{sub:"Ở đây giữ nhiều kỷ niệm vui", name:"Dương", partner:"Phương", and:"và", p:["Một bộ ảnh, từng khoảnh khắc. Bấm vào hình","để xem chi tiết, trả lời vài câu hỏi vui","và gởi lời chúc đến dâu rể."], cap:"< Vuốt sang trái hoặc phải để xem ảnh >"},
-  en:{sub:"Here we keep many happy memories", name:"Dương", partner:"Phương", and:"and", p:["A set of photos, moment by moment. Tap","a photo for the details, answer a few fun","questions and send wishes to the couple."], cap:"< Swipe left or right to view photos >"}
+  vi:{sub:"Ở đây giữ nhiều kỷ niệm vui", and:"và", p:["Một bộ ảnh, từng khoảnh khắc. Bấm vào hình","để xem chi tiết, trả lời vài câu hỏi vui","và gởi lời chúc đến dâu rể."], cap:"< Vuốt sang trái hoặc phải để xem ảnh >"},
+  en:{sub:"Here we keep many happy memories", and:"and", p:["A set of photos, moment by moment. Tap","a photo for the details, answer a few fun","questions and send wishes to the couple."], cap:"< Swipe left or right to view photos >"}
 };
 const HOME_PY=[186.65,204.07,221.5];   // baselines of the 3 paragraph lines
 function langToggleInner(vn){   // VN | EN ticket (design 2__Home.ai), local coords 61.704 x 17.207; used by Cover and Home
@@ -649,12 +648,12 @@ function renderHome(animate){
   const para=h.p.map((l,i)=>`<text class="m4" x="26.798" y="${HOME_PY[i]}" font-size="14.2444" letter-spacing="-0.2849" fill="#666666" id="hp${i}">${animate?"":esc(l)}</text>`).join("");
   document.getElementById("homeSvg").innerHTML=`<svg width="390" height="844" viewBox="0 0 390 844" role="img" aria-label="Dương và Phương">
 <g transform="translate(299.598 67.085)">${langToggleInner(vn)}</g>
-<text id="homeSubtitle" class="m5" x="28.166" y="107.36" font-size="13.7012" letter-spacing="-0.274" fill="#666666">${esc(h.sub)}</text>
+<text class="m5" x="28.166" y="107.36" font-size="13.7012" letter-spacing="-0.274" fill="#666666">${esc(h.sub)}</text>
 <g transform="translate(${heartX.toFixed(3)} 97.86)"><path class="hbeat" d="${HOME_HEART}" fill="#F43C1E"/></g>
-<text id="homeTitle" class="i7" x="26.798" y="152.94" font-size="40.0944" letter-spacing="-1.6038" fill="#333333">${esc(h.name||"Dương")} <tspan class="i6" font-size="23.7724" letter-spacing="-0.9509">${h.and}</tspan> ${esc(h.partner||"Phương")}</text>
+<text class="i7" x="26.798" y="152.94" font-size="40.0944" letter-spacing="-1.6038" fill="#333333">Dương <tspan class="i6" font-size="23.7724" letter-spacing="-0.9509">${h.and}</tspan> Phương</text>
 ${para}
 <rect id="hCaret" x="26.798" y="${(HOME_PY[0]-11.8).toFixed(2)}" width="1.4" height="15.5" fill="#666666" style="animation:hcaret .8s steps(1) infinite"/>
-<text id="homeCap" class="m5" x="${capX.toFixed(3)}" y="641.53" font-size="11.8701" letter-spacing="-0.4748" fill="#333333">${esc(h.cap)}</text>
+<text class="m5" x="${capX.toFixed(3)}" y="641.53" font-size="11.8701" letter-spacing="-0.4748" fill="#333333">${esc(h.cap)}</text>
 </svg>`;
   hcInit();
   homeGate();
@@ -1568,54 +1567,6 @@ function coverGo(){
   }
 })();
 applyLang();
-// Published CMS config: only public.published is read; draft content is never exposed to visitors.
-const WEDDING_CMS_URL="https://ldqwjsiienhwbtlmmfbm.supabase.co", WEDDING_CMS_KEY="sb_publishable_sPT36MmZYsnfP8YrBapEpQ_mrw3uEui";
-let WEDDING_CMS_PUBLISHED=null;
-function applyWeddingTheme(theme){
-  if(!theme)return;
-  const root=document.documentElement, map={cream:'--cream',paper:'--card',muted:'--gray',yellow:'--yellow',accent:'--red',ink:'--ink',text:'--text',fontBody:'--sans',fontMono:'--mono'};
-  Object.entries(map).forEach(([k,v])=>{if(theme[k])root.style.setProperty(v,k==='fontMono'?`"${theme[k]}",monospace`:k==='fontBody'?`"${theme[k]}",system-ui,sans-serif`:theme[k]);});
-  if(theme.coverBg){root.style.setProperty('--cover-bg',theme.coverBg);document.getElementById('app')?.style.setProperty('background-color',theme.coverBg);document.getElementById('cvBg')?.setAttribute('fill',theme.coverBg);}
-  if(theme.tabBarBg){document.getElementById('fadeG')?.querySelectorAll('stop').forEach(x=>x.setAttribute('stop-color',theme.tabBarBg));document.getElementById('navSvg')?.style.setProperty('--tabbar-bg',theme.tabBarBg)}
-  if(theme.coverText){root.style.setProperty('--cover-text',theme.coverText);document.querySelectorAll('#cvSvg .cvi').forEach(x=>x.setAttribute('fill',theme.coverText));}
-  if(theme.buttonBg){['cvFill','cvGlow'].forEach(id=>document.getElementById(id)?.setAttribute('fill',theme.buttonBg));document.getElementById('cvOutline')?.setAttribute('stroke',theme.buttonBg)}
-  if(theme.buttonText)document.getElementById('cvCtaTxt')?.setAttribute('fill',theme.buttonText);
-  if(theme.fontHeading){root.style.setProperty('--heading-font',`"${theme.fontHeading}",var(--sans)`)}
-  const frameThemeCss='#v-wedding{--wd-bg:var(--card)!important;--wd-ink:var(--text)!important;--wd-y:var(--yellow)!important;--wd-cream:var(--cream)!important}#cardLayer text{fill:var(--text)!important}';
-  document.querySelectorAll('#frames iframe').forEach(f=>{try{const d=f.contentDocument;if(!d)return;const r=d.documentElement;Object.entries(map).forEach(([k,v])=>{if(theme[k])r.style.setProperty(v,k==='fontMono'?`"${theme[k]}",monospace`:k==='fontBody'?`"${theme[k]}",system-ui,sans-serif`:theme[k])});if(theme.fontHeading)r.style.setProperty('--heading-font',`"${theme.fontHeading}",var(--sans)`);let st=d.getElementById('weddingCmsFrameTheme');if(!st){st=d.createElement('style');st.id='weddingCmsFrameTheme';d.head.appendChild(st)}st.textContent=frameThemeCss}catch(e){}});
-  const css=document.getElementById('weddingCmsTheme')||document.createElement('style');css.id='weddingCmsTheme';css.textContent=`#v-cover{background:var(--cover-bg,#22324B)!important}#cvSvg #cvTitle,#cvSvg #cvEye,#cvSvg #cvDate{fill:var(--cover-text,#F3EDE1)}#cvSvg #cvTitleY{fill:var(--yellow)!important}#cvSvg #cvOutline{stroke:var(--yellow)!important}#homeSvg .hbeat{fill:var(--red)!important}#homeSvg .i7,#homeSvg .i6{fill:var(--text)!important}#homeSvg .m4,#homeSvg .m5{fill:var(--gray)!important}#v-home{background:var(--card)!important;color:var(--ink)!important}#v-quiz{background:var(--card)!important;color:var(--ink)!important}#qhead{background:var(--yellow)!important}#v-result{background:var(--yellow)!important;color:var(--ink)!important}#v-home .i7,#v-home .i6{font-family:var(--heading-font,var(--sans))!important}`;document.head.appendChild(css);
-}
-function applyWeddingHome(home){
-  if(!home)return;
-  const cv=(id,key)=>{const el=document.getElementById(id);if(el&&home[key]!=null)el.textContent=String(home[key])};
-  cv('cvTitle','coverName');cv('cvTitleY','coverName');cv('cvEye','coverEyebrow');cv('cvDate','coverDate');
-  const vi=HOME_T.vi,en=HOME_T.en;
-  if(home.homeSubVi!=null)vi.sub=String(home.homeSubVi);if(home.homeSubEn!=null)en.sub=String(home.homeSubEn);
-  if(home.homeAndVi!=null)vi.and=String(home.homeAndVi);if(home.homeAndEn!=null)en.and=String(home.homeAndEn);
-  ['1','2','3'].forEach((n,i)=>{if(home['paraVi'+n]!=null)vi.p[i]=String(home['paraVi'+n]);if(home['paraEn'+n]!=null)en.p[i]=String(home['paraEn'+n])});
-  if(home.capVi!=null)vi.cap=String(home.capVi);if(home.capEn!=null)en.cap=String(home.capEn);
-  if(document.getElementById('homeSvg')?.innerHTML){renderHome(false)}
-}
-function applyWeddingQuiz(quiz){
-  if(!quiz)return;
-  if(Array.isArray(quiz.questions)&&quiz.questions.length===10)QUESTIONS.splice(0,QUESTIONS.length,...quiz.questions.map((q,i)=>({vi:String(q.vi??''),en:String(q.en??''),a:Math.max(0,Math.min(2,Number(q.a)||0))})));
-  if(Array.isArray(quiz.options)&&quiz.options.length===3)OPTIONS.splice(0,OPTIONS.length,...quiz.options.map(String));
-  if(Array.isArray(quiz.tiers)&&quiz.tiers.length===5)TIERS.splice(0,TIERS.length,...quiz.tiers.map(t=>({min:Number(t.min)||0,vi:String(t.vi??''),en:String(t.en??'')})));
-}
-async function loadPublishedWeddingConfig(){
-  try{
-    if(!window.supabase?.createClient)return;
-    const client=window.supabase.createClient(WEDDING_CMS_URL,WEDDING_CMS_KEY);
-    const {data,error}=await client.from('wedding_cms_public').select('published').eq('id','main').single();
-    if(error||!data?.published)return;
-    WEDDING_CMS_PUBLISHED=data.published;
-    applyWeddingHome(WEDDING_CMS_PUBLISHED.home);
-    applyWeddingQuiz(WEDDING_CMS_PUBLISHED.quiz);
-    applyWeddingTheme(WEDDING_CMS_PUBLISHED.theme);
-    document.querySelectorAll('#frames iframe').forEach(f=>{try{f.contentWindow.postMessage({type:'WEDDING_CMS_PUBLISHED',config:WEDDING_CMS_PUBLISHED},'*')}catch(e){}});
-  }catch(e){console.warn('Wedding CMS published config unavailable; using built-in content.',e)}
-}
-loadPublishedWeddingConfig();
 show("cover");
 // label widths depend on the loaded font: rebuild the nav model once Inter is ready
 if(document.fonts&&document.fonts.load){ document.fonts.load('650 11.68px Inter').then(()=>{ NAV_MODEL={}; for(const k in INK_CACHE) delete INK_CACHE[k]; if(navWasShown&&NAV_S) drawNav(); }); }
@@ -3979,7 +3930,7 @@ html,body{margin:0;height:100%;background:#FFFEF9;overflow:hidden}
     <g id="panelG" opacity="0" style="pointer-events:none"><path d="M40.14 473.46H346.77C351.9 473.46 355.98 477.54 355.98 482.67V596.47C355.98 601.6 351.9 605.68 346.77 605.68H40.14C35.01 605.68 30.93 601.6 30.93 596.47V482.67C30.93 477.54 35.01 473.46 40.14 473.46Z" fill="#FFFAEC" filter="url(#cardShadow)"/><text x="70.21" y="509.24" font-family="'Cascadia Mono', monospace" font-size="16.11" fill="#666666" textLength="246" lengthAdjust="spacing">Cần cho phép định vị để xem</text><text x="143.14" y="532.65" font-family="'Cascadia Mono', monospace" font-size="16.11" fill="#666666" textLength="100" lengthAdjust="spacing">tuyến đường</text></g>
     <g id="cardG">
       <path d="M349.51 659.69 L40.49 659.69 C36.06 659.69 32.48 656.1 32.48 651.68 L32.48 481.47 C32.48 477.05 36.06 473.46 40.49 473.46 L349.51 473.46 C353.94 473.46 357.52 477.05 357.52 481.47 L357.52 651.68 C357.52 656.1 353.94 659.69 349.51 659.69" fill="#FFFAEC" filter="url(#cardShadow)"/><path d="M86.94 498.45 L70.41 510.78 L53.89 498.45 L53.89 488.27 L70.41 500.59 L86.94 488.27 Z" fill="#F6E600" class="chev1"/><path d="M86.94 516.65 L70.41 528.98 L53.89 516.65 L53.89 506.47 L70.41 518.8 L86.94 506.47 Z" fill="#E6E6E6" class="chev2"/>
-      <text id="locDayLabel" x="52.67" y="551.9" font-family="'Cascadia Mono', monospace" font-size="13.71" font-weight="350" fill="#333333" textLength="82.34" lengthAdjust="spacing">Wedding day</text><text id="locDateLabel" x="52.67" y="588.1" font-family="'Cascadia Mono', monospace" font-size="34.17" font-weight="700" fill="#333333" textLength="187.9" lengthAdjust="spacing">20.12.2027</text><text id="locVenueLabel" x="52.67" y="623.5" font-family="'Cascadia Mono', monospace" font-size="18.06" font-weight="650" fill="#333333" textLength="157.77" lengthAdjust="spacing">Riverside Palace</text><text id="locAddressLabel" x="52.67" y="642.7" font-family="'Cascadia Mono', monospace" font-size="13.71" font-weight="350" fill="#333333" textLength="270.1" lengthAdjust="spacing">360D Bến Vân Đồn, P. Vĩnh Hội, TPHCM</text>
+      <text x="52.67" y="551.9" font-family="'Cascadia Mono', monospace" font-size="13.71" font-weight="350" fill="#333333" textLength="82.34" lengthAdjust="spacing">Wedding day</text><text x="52.67" y="588.1" font-family="'Cascadia Mono', monospace" font-size="34.17" font-weight="700" fill="#333333" textLength="187.9" lengthAdjust="spacing">20.12.2027</text><text x="52.67" y="623.5" font-family="'Cascadia Mono', monospace" font-size="18.06" font-weight="650" fill="#333333" textLength="157.77" lengthAdjust="spacing">Riverside Palace</text><text x="52.67" y="642.7" font-family="'Cascadia Mono', monospace" font-size="13.71" font-weight="350" fill="#333333" textLength="270.1" lengthAdjust="spacing">360D Bến Vân Đồn, P. Vĩnh Hội, TPHCM</text>
     </g>
   </svg>
 
@@ -3998,18 +3949,6 @@ html,body{margin:0;height:100%;background:#FFFEF9;overflow:hidden}
 <script>
 /* ---------- settings ---------- */
 const VENUE=[106.7049,10.7589];            // Riverside Palace, Bến Vân Đồn, Quận 4 (approximate: check it on the map)
-let LOCATION_ZOOM=16;
-function applyLocationCms(config){
-  const l=config?.location;if(!l)return;
-  const set=(id,value)=>{const el=document.getElementById(id);if(el&&value!=null)el.textContent=String(value)};
-  set('locDateLabel',l.date);set('locVenueLabel',l.title);set('locAddressLabel',l.address);
-  if(Number.isFinite(Number(l.longitude))&&Number.isFinite(Number(l.latitude))){VENUE[0]=Number(l.longitude);VENUE[1]=Number(l.latitude)}
-  if(Number.isFinite(Number(l.zoom)))LOCATION_ZOOM=Math.max(3,Math.min(19,Number(l.zoom)));
-  if(typeof map!=='undefined'&&map){map.setCenter(VENUE);map.setZoom(LOCATION_ZOOM)}
-  const t=config?.theme;if(t){const root=document.documentElement;const vars={paper:'--card',cream:'--cream',ink:'--ink',text:'--text',muted:'--gray',yellow:'--yellow',accent:'--red',fontBody:'--sans',fontMono:'--mono'};Object.entries(vars).forEach(([k,v])=>{if(t[k])root.style.setProperty(v,k.startsWith('font')?`"${t[k]}",system-ui,sans-serif`:t[k])})}
-}
-applyLocationCms(window.__WEDDING_CMS_PUBLISHED__);
-window.addEventListener('message',e=>{if(e.data?.type==='WEDDING_CMS_PUBLISHED')applyLocationCms(e.data.config)});
 const MAP_H=527.69, CARD_DOWN=440;   // 440: the bar (top 417.82) goes fully below the screen
 
 /* ---------- the ticket shape of the file (a square with a half-round notch on the left and right) ---------- */
@@ -4027,7 +3966,7 @@ if(window.maplibregl){
     style:{version:8,sources:{osm:{type:'raster',tiles:['https://tile.openstreetmap.org/{z}/{x}/{y}.png'],tileSize:256,
       attribution:'© OpenStreetMap contributors'}},
       layers:[{id:'osm',type:'raster',source:'osm',paint:{'raster-saturation':-1,'raster-contrast':0.08,'raster-brightness-max':0.97}}]},
-    center:VENUE, zoom:LOCATION_ZOOM, minZoom:3, maxZoom:19, pitch:0, bearing:0, attributionControl:false
+    center:VENUE, zoom:16, minZoom:3, maxZoom:19, pitch:0, bearing:0, attributionControl:false
   });
   map.dragRotate.disable(); map.touchZoomRotate.disableRotation(); map.keyboard.disable();
   map.addControl(new maplibregl.NavigationControl({showCompass:false}),'top-right');
@@ -4092,11 +4031,10 @@ document.getElementById('btnGmaps').addEventListener('click',e=>afterPress(e,()=
       f=document.createElement('iframe');
       f.id='fr-'+name; f.title=name;
       var h=decode(SRC[name]);
-      var cmsBoot='<script>window.__WEDDING_CMS_PUBLISHED__='+JSON.stringify(WEDDING_CMS_PUBLISHED||null).replace(/</g,'\\u003c')+';<\/script>';
-      h=/<head[^>]*>/i.test(h) ? h.replace(/<head[^>]*>/i,function(m){return m+HIDE+cmsBoot;}) : HIDE+cmsBoot+h;
+      h=/<head[^>]*>/i.test(h) ? h.replace(/<head[^>]*>/i,function(m){return m+HIDE;}) : HIDE+h;
       f.srcdoc=h;
       document.getElementById('frames').appendChild(f);
-      f.addEventListener('load',function(){ try{ f.contentWindow.dispatchEvent(new Event('resize')); if(WEDDING_CMS_PUBLISHED?.theme)applyWeddingTheme(WEDDING_CMS_PUBLISHED.theme); }catch(e){} });
+      f.addEventListener('load',function(){ try{ f.contentWindow.dispatchEvent(new Event('resize')); }catch(e){} });
     }
     return f;
   }
