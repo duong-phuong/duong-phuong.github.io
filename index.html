@@ -3037,7 +3037,7 @@ function openZoom(k,opts={}){
     + `<svg width="390" height="844" viewBox="0 0 390 844" style="position:absolute;left:0;top:0;pointer-events:none"><g transform="translate(0 -25.02)"><g data-zoom-back class="press" style="pointer-events:auto;cursor:pointer;opacity:0;transition:opacity .2s"><rect x="10" y="60" width="62" height="60" fill="transparent"/>${ticket(27.59,78.24,26.27,24.02,'#F6E600')}${asset('back_icon')}</g></g></svg>`;
   document.getElementById('app').appendChild(layer);
   document.getElementById('v-dhead').style.opacity='0';
-  ZOOM={layer,slide,A,B,t:0,target:opts.drag?0:1,v:0.6,backOn:false,closing:false,lastTap:0,s:1,sv:0,sTarget:1,pinch:false,pinchPrev:null,pts:new Map(),loop:false,suppressClick:0,drag:!!opts.drag,px:0,py:0,panned:false,photoImg:layer.querySelector('#zoomPhoto img'),basePosX:0.5,basePosY:0.5,cropPanX:0,cropPanY:0};
+  ZOOM={layer,slide,A,B,t:0,target:opts.drag?0:1,v:0.6,backOn:false,closing:false,lastTap:0,s:1,sv:0,sTarget:1,pinch:false,pinchPrev:null,pts:new Map(),loop:false,suppressClick:0,drag:!!opts.drag,px:0,py:0,panned:false,photoImg:layer.querySelector('#zoomPhoto img'),basePosX:0.5,basePosY:0.5,cropPanX:0,cropPanY:0,fullImage:false,renderW:390,renderH:874,renderLeft:0,renderTop:0};
   // crop.x/y are the normalized image centre used by cropBox(), not CSS object-position percentages.
   // Convert that centre to the equivalent object-position in the full-screen cover frame so
   // the first (double-tap) zoom can pan the actual cropped overflow in both axes.
@@ -3053,12 +3053,28 @@ function openZoom(k,opts={}){
   // Convert screen coordinates to the Wishes canvas so gestures remain accurate when the page is scaled.
   const zoomPoint=e=>{ const r=layer.getBoundingClientRect(); return {x:(e.clientX-r.left)*390/Math.max(1,r.width),y:(e.clientY-r.top)*874/Math.max(1,r.height)}; };
   const pinchMeasure=pts=>{ const a=[...pts.values()].slice(0,2); return {x:(a[0].x+a[1].x)/2,y:(a[0].y+a[1].y)/2,d:Math.hypot(a[0].x-a[1].x,a[0].y-a[1].y)}; };
+  // Before the second zoom, expand the image element to its real cover dimensions.
+  // This prevents the original 390x874 crop box from clipping image areas during pinch-pan.
+  const prepareFullImageForPinch=z=>{
+    if(z.fullImage||!z.photoImg||!z.photoImg.naturalWidth||!z.photoImg.naturalHeight) return;
+    const iw=z.photoImg.naturalWidth, ih=z.photoImg.naturalHeight;
+    const fit=Math.max(390/iw,874/ih), rw=iw*fit, rh=ih*fit;
+    const ox=Math.max(0,rw-390), oy=Math.max(0,rh-874);
+    const posX=ox>0?Math.max(0,Math.min(1,z.basePosX-z.cropPanX/ox)):0.5;
+    const posY=oy>0?Math.max(0,Math.min(1,z.basePosY-z.cropPanY/oy)):0.5;
+    const left=(390-rw)*posX, top=(874-rh)*posY;
+    z.photoImg.style.position='absolute'; z.photoImg.style.left=left.toFixed(3)+'px'; z.photoImg.style.top=top.toFixed(3)+'px';
+    z.photoImg.style.width=rw.toFixed(3)+'px'; z.photoImg.style.height=rh.toFixed(3)+'px';
+    z.photoImg.style.maxWidth='none'; z.photoImg.style.objectFit='fill'; z.photoImg.style.objectPosition='50% 50%';
+    const photoBox=z.layer.querySelector('#zoomPhoto'); photoBox.style.overflow='visible';
+    z.renderW=rw; z.renderH=rh; z.renderLeft=left; z.renderTop=top; z.fullImage=true;
+  };
   // Two fingers pinch and move the photo; one finger pans it after zooming.
   layer.addEventListener('pointerdown',e=>{
     const z=ZOOM; if(!z||z.closing||e.target.closest('[data-zoom-back]')) return;
     z.pts.set(e.pointerId,zoomPoint(e));
     try{ layer.setPointerCapture(e.pointerId); }catch(_){}
-    if(z.pts.size===2){ z.pinch=true; z.panned=true; z.pinchPrev=pinchMeasure(z.pts); z.suppressClick=0; }
+    if(z.pts.size===2){ prepareFullImageForPinch(z); z.pinch=true; z.panned=true; z.pinchPrev=pinchMeasure(z.pts); z.suppressClick=0; }
   });
   layer.addEventListener('pointermove',e=>{
     const z=ZOOM; if(!z||!z.pts.has(e.pointerId)) return;
@@ -3066,14 +3082,14 @@ function openZoom(k,opts={}){
     z.pts.set(e.pointerId,point);
     if(z.pinch && z.pts.size>=2){
       const prev=z.pinchPrev||pinchMeasure(z.pts), cur=pinchMeasure(z.pts);
-      const ratio=cur.d/Math.max(10,prev.d), s1=Math.max(1,Math.min(5,z.s*ratio)), r=s1/z.s, cx=195, cy=422;
+      const ratio=cur.d/Math.max(10,prev.d), s1=Math.max(1,Math.min(5,z.s*ratio)), r=s1/z.s, cx=195, cy=437;
       z.px=(cur.x-cx)-r*((prev.x-cx)-z.px); z.py=(cur.y-cy)-r*((prev.y-cy)-z.py);
       z.s=s1; z.sTarget=s1; z.pinchPrev=cur; zoomKick();
       return;
     }
     if(z.pts.size===1 && z.t>0.98 && !z.drag){
       const dx=point.x-old.x, dy=point.y-old.y;
-      if(z.s>1.01){
+      if(z.fullImage || z.s>1.01){
         z.px+=dx; z.py+=dy; z.panned=true; zoomKick();
       } else if(z.photoImg && z.photoImg.naturalWidth>0 && z.photoImg.naturalHeight>0){
         // At the first (double-tap) zoom, pan the image inside its cover-cropped frame.
@@ -3110,8 +3126,14 @@ function zoomFrame(now){
   const x=z.A.x+(z.B.x-z.A.x)*t, y=z.A.y+(z.B.y-z.A.y)*t, w=z.A.w+(z.B.w-z.A.w)*t, h=z.A.h+(z.B.h-z.A.h)*t;
   const p=document.getElementById('zoomPhoto');
   p.style.left=x.toFixed(2)+'px'; p.style.top=y.toFixed(2)+'px'; p.style.width=w.toFixed(2)+'px'; p.style.height=h.toFixed(2)+'px';
-  const mx=(z.s-1)*390/2, my=(z.s-1)*844/2;
-  z.px=Math.max(-mx,Math.min(mx,z.px)); z.py=Math.max(-my,Math.min(my,z.py));
+  if(z.fullImage){
+    const left=195+(z.renderLeft-195)*z.s, right=195+(z.renderLeft+z.renderW-195)*z.s;
+    const top=437+(z.renderTop-437)*z.s, bottom=437+(z.renderTop+z.renderH-437)*z.s;
+    z.px=Math.max(390-right,Math.min(-left,z.px)); z.py=Math.max(874-bottom,Math.min(-top,z.py));
+  } else {
+    const mx=(z.s-1)*390/2, my=(z.s-1)*874/2;
+    z.px=Math.max(-mx,Math.min(mx,z.px)); z.py=Math.max(-my,Math.min(my,z.py));
+  }
   p.style.transform=`translate(${z.px.toFixed(1)}px,${z.py.toFixed(1)}px) scale(${z.s.toFixed(4)})`;
   const dt2=z.slide.querySelector('.dtext');
   if(dt2){
