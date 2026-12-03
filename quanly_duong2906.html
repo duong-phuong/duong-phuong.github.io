@@ -123,7 +123,18 @@ drop trigger if exists wish_status on wishes; create trigger wish_status before 
 insert into storage.buckets(id,name,public) values('site-assets','site-assets',true) on conflict do nothing;
 drop policy if exists "assets read" on storage.objects; create policy "assets read" on storage.objects for select using (bucket_id='site-assets');
 drop policy if exists "assets up" on storage.objects; create policy "assets up" on storage.objects for insert to authenticated with check (bucket_id='site-assets' and is_site_admin());
-drop policy if exists "wishphoto del" on storage.objects; create policy "wishphoto del" on storage.objects for delete to authenticated using (bucket_id='wish-photos' and is_site_admin());`;
+drop policy if exists "wishphoto del" on storage.objects; create policy "wishphoto del" on storage.objects for delete to authenticated using (bucket_id='wish-photos' and is_site_admin());
+-- 5) Cấp quyền truy cập bảng (bắt buộc với project Supabase mới, nếu thiếu sẽ báo "permission denied")
+grant usage on schema public to anon, authenticated;
+grant execute on function is_site_admin() to anon, authenticated;
+grant select on site_config to anon, authenticated;
+grant insert, update, delete on site_config to authenticated;
+grant select, insert, update, delete on site_config_history to authenticated;
+grant usage, select on sequence site_config_history_id_seq to authenticated;
+grant insert on site_events to anon, authenticated;
+grant select on site_events to authenticated;
+grant usage, select on sequence site_events_id_seq to anon, authenticated;
+grant select, update, delete on wishes to authenticated;`;
 const CLEAN=`-- CHỈ chạy nếu không cần dữ liệu cũ do ChatGPT tạo (thư viện ảnh, phiên bản, điểm quiz cũ)
 drop view if exists wedding_cms_public;
 drop table if exists wedding_cms_versions, wedding_quiz_submissions, wedding_media_items, wedding_media, wedding_cms_admins, wedding_cms cascade;
@@ -167,7 +178,7 @@ async function render(){PV=[];const p=$('#panel');p.innerHTML='';$('#ttl').textC
 function live(){localStorage.setItem('cms_preview',JSON.stringify(cfg));$('#live').src=(cfg.previewPath||'index_v98.html')+'?preview=1&t='+Date.now()}
 $('#bLive').onclick=live;
 $('#bDl').onclick=()=>{const a=h('a',{href:URL.createObjectURL(new Blob([JSON.stringify(cfg,null,2)],{type:'application/json'})),download:'config.json'});a.click()};
-$('#bSave').onclick=async()=>{if(!sb)return alert('Chưa kết nối Supabase');const r=await sb.from('site_config').upsert({id:1,data:cfg,updated_at:new Date().toISOString()});if(r.error)return alert('Không lưu được: '+r.error.message+'\nĐăng nhập ở tab Cài đặt và chạy SQL cài đặt.');await sb.from('site_config_history').insert({data:cfg});SAVED=true;stat('✓ Đã xuất bản — khách sẽ thấy khi tải lại web','s')};
+$('#bSave').onclick=async()=>{if(!sb)return alert('Chưa kết nối Supabase');const r=await sb.from('site_config').upsert({id:1,data:cfg,updated_at:new Date().toISOString()});if(r.error)return alert('Không lưu được: '+r.error.message+(/permission denied/i.test(r.error.message)?'\nThiếu quyền trên bảng: chạy lại SQL ở tab Cài đặt (phần 5 – cấp quyền).':'\nĐăng nhập ở tab Cài đặt và chạy SQL cài đặt.'));await sb.from('site_config_history').insert({data:cfg});SAVED=true;stat('✓ Đã xuất bản — khách sẽ thấy khi tải lại web','s')};
 $('#bOut').onclick=async()=>{await sb.auth.signOut();location.reload()};
 if(sb)sb.auth.onAuthStateChange(ev=>{if(ev==='SIGNED_OUT'&&!document.body.classList.contains('locked'))location.reload()});
 function unlock(){document.body.classList.remove('locked');$('#lock').hidden=true;setTheme(document.body);render();stat();live()}
