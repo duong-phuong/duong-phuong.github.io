@@ -292,14 +292,14 @@ const CMS=(function(){
     if(at){ const f=()=>{ let s=Math.max(0,Math.floor((at-Date.now())/1000)); if(!s) return location.reload(); const d=Math.floor(s/86400); s%=86400; const p=n=>String(n).padStart(2,"0"); document.getElementById("cmsGateT").textContent=d+"d "+p(Math.floor(s/3600))+":"+p(Math.floor(s%3600/60))+":"+p(s%60); }; f(); setInterval(f,1000); } }
   function music(){ const m=cfg.music; if(!m||!m.url) return; const a=new Audio(m.url); a.loop=true; a.volume=Math.min(1,Math.max(0,+m.volume||.5));
     let on=m.auto===false?false:localStorage.getItem("mus_off")!=="1"; const b=document.createElement("button"); b.id="cmsMus";
-    b.style.cssText="position:absolute;left:26.8px;top:67.085px;height:17.207px;padding:0 9px;border-radius:9px;background:var(--t-yellow);color:var(--t-black);font:500 11px var(--mono);line-height:17px;z-index:30;display:none";
+    b.style.cssText="position:absolute;left:26.8px;top:67.085px;height:17.207px;padding:0 9px;border-radius:9px;background:var(--t-yellow);color:var(--t-black);font:500 11px var(--mono);line-height:17px;z-index:30;display:none;transition:translate .2s ease-out";
     const paint=()=>{ b.textContent=on?"♪ ON":"♪ OFF"; }; paint(); let started=false; const play=()=>{ if(on&&!document.hidden){ started=true; a.play().catch(()=>{}); } else a.pause(); };
     b.onclick=e=>{ e.stopPropagation(); on=!on; try{ localStorage.setItem("mus_off",on?"0":"1"); }catch(x){} paint(); play(); };
     document.getElementById("app").appendChild(b);
     const first=()=>{ document.removeEventListener("pointerdown",first,true); play(); }; document.addEventListener("pointerdown",first,true);
     document.addEventListener("visibilitychange",()=>{ if(document.hidden) a.pause(); else if(on&&started) a.play().catch(()=>{}); });
     window.addEventListener("pagehide",()=>a.pause()); window.addEventListener("pageshow",()=>{ if(!document.hidden&&on&&started) a.play().catch(()=>{}); });
-    setInterval(()=>{ let c; try{ c=CURRENT; }catch(e){} b.style.display=(c==="cover"||c==="home")?"block":"none"; },300); }
+    setInterval(()=>{ let c; try{ c=CURRENT; }catch(e){} b.style.display=(c==="cover"||c==="home")?"block":"none"; const hv=document.getElementById("v-home"); b.style.translate="0 "+((c==="home"&&hv&&hv.style.getPropertyValue("--home-dy"))||"0px"); },300); }
   api.track=(kind,val)=>{ if(PV) return; try{ fetch(SBU+"/rest/v1/site_events",{method:"POST",headers:{apikey:SBK,Authorization:"Bearer "+SBK,"Content-Type":"application/json",Prefer:"return=minimal"},body:JSON.stringify({kind,value:val==null?null:val,lang:lang()}),keepalive:true}).catch(()=>{}); }catch(e){} };
   api.cd=()=>{ const c=cfg.countdown; if(!c||!c.on) return ""; const d=Math.ceil((tm(c.target||"2027-12-20T00:00")-Date.now())/864e5), L=lang()==="en"?"en":"vi";
     const txt=d>0?String(c[L]||"").replace("{d}",d):String(c[L==="en"?"doneEn":"doneVi"]||""); if(!txt) return "";
@@ -802,6 +802,7 @@ function homeOpenPhoto(i){   // Home photo -> Wedding tab, straight into the pho
   if(f&&f.contentWindow&&f.contentWindow.WD) go(); else if(f) f.addEventListener("load",()=>setTimeout(go,60),{once:true});
 }
 function hcSrc(){   // Home carousel = every photo of the Wedding album, in album order; colour placeholders while the album is empty
+  if(HOME_PHOTOS.length) return HOME_PHOTOS.map(u=>({p:{src:u}}));   // photos picked in admin (Home) come first
   const L=(window.HC_ALBUM||[]).map((p,i)=>({p,i})).filter(o=>o&&o.p&&o.p.src);
   return L.length?L:null;
 }
@@ -809,7 +810,7 @@ function hcBuild(){
   const box=document.getElementById("hcar"), L=hcSrc();
   HC.els.forEach(el=>el.remove()); HC.els=[]; HC.pos=0;
   const n=L?L.length:HOME_PH.length;
-  HC.idx=L?L.map(o=>o.i):null;
+  HC.idx=(L&&L[0].i!==undefined)?L.map(o=>o.i):null;
   HC.N=Math.max(n,7);   // the ring has at least 5 slots, so 2 photos always show on each side (repeats if the album is shorter)
   for(let i=0;i<HC.N;i++){
     const el=document.createElement("div"); el.className="hc";
@@ -1781,7 +1782,7 @@ button{font:inherit;color:inherit;background:none;border:0;cursor:pointer}
 
 /* ---- Chi tiết ảnh ---- */
 .wd-img{position:absolute;left:0;top:77.9px;width:390px;height:741.8px;background:var(--t-gray);overflow:hidden;touch-action:pan-y}
-.wd-shade{position:absolute;left:0;top:47.9px;width:390px;height:771.8px;pointer-events:none;transition:opacity .3s ease;background:linear-gradient(to bottom,rgba(0,0,0,0) 58.5%,rgba(0,0,0,.029) 65.1%,rgba(0,0,0,.069) 72.8%,rgba(0,0,0,.137) 80.5%,rgba(0,0,0,.225) 88.1%,rgba(0,0,0,.343) 95.8%,rgba(0,0,0,.402) 100.0%)}
+.wd-shade{position:absolute;left:0;top:-2.1px;width:390px;height:821.8px;pointer-events:none;transition:opacity .3s ease;background:linear-gradient(to bottom,rgba(0,0,0,0) 54.9%,rgba(0,0,0,.029) 62.1%,rgba(0,0,0,.069) 70.5%,rgba(0,0,0,.137) 78.7%,rgba(0,0,0,.225) 87.1%,rgba(0,0,0,.343) 95.4%,rgba(0,0,0,.402) 100.0%)}
 .wd-ph{position:absolute;inset:0;will-change:transform}
 /* cửa sổ số: mực cao 51px (y 8.5→59.4 trong dòng 68px); đường cắt trên cách mực 7px (cách Viewing 8.3px), đường cắt dưới cách mực 6px (cách tên ảnh 6.2px) */
 .wd-odo{display:flex;height:63.9px;margin-top:1.5px}
@@ -2309,7 +2310,7 @@ const cropPosition=p=>{
       c.lastChild.style.opacity=has?(TINT[rel]!==undefined?TINT[rel]:.9):0;
     };
     for(let j=0;j<cs.length;j++){
-      let rel=((j-S.i)%N+N)%N; if(rel>=N/2) rel-=N;
+      let rel=((j-S.i)%N+N)%N; if(rel>=Math.max(N/2,Math.min(3,N-1))) rel-=N;
       const s=slot(rel), c=cs[j], has=!!ph[j].src, d=c._r===undefined?0:rel-c._r; c._r=rel;
       if(instant) c.classList.add("nt");
       if(!instant&&Math.abs(d)>=2){   // the card wraps around the ring: it never flies across the screen, it comes in from the right (next) / left (previous)
