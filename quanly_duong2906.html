@@ -97,7 +97,7 @@ const imp=h('input',{type:'file',accept:'.json',style:'display:none'});imp.oncha
 return [card('Đăng nhập admin',h('p',{class:'st',id:'who'},'…'),h('div',{class:'r2'},em,pw),h('div',{style:'margin-top:10px;display:flex;gap:8px'},h('button',{class:'b p',onclick:async()=>{const r=await sb.auth.signInWithPassword({email:em.value,password:pw.value});r.error?alert(r.error.message):render()}},'Đăng nhập'),h('button',{class:'b',onclick:async()=>{await sb.auth.signOut();render()}},'Đăng xuất'))),
 card('Trang xem thử',pp,h('button',{class:'b',onclick:()=>{live()}},'Áp dụng')),
 card('Sao lưu',h('button',{class:'b',onclick:()=>imp.click()},'Nhập config.json'),imp,h('button',{class:'b',style:'margin-left:8px',onclick:()=>{if(confirm('Xóa bản nháp, quay về mặc định?')){localStorage.removeItem('cms_draft');cfg=clone0();dirty();render()}}},'Đặt lại toàn bộ')),
-card('Cài đặt Supabase (chạy 1 lần trong SQL Editor)',h('label',{class:'f'},h('span',{},'Email admin'),ae),sql,h('button',{class:'b',onclick:()=>navigator.clipboard.writeText(pre.textContent)},'Copy SQL'),h('p',{class:'st'},'Chạy lại nhiều lần được, không xóa dữ liệu. Tài khoản admin: Authentication → Users → Add user (cùng email ở trên).')),card('Dọn dữ liệu cũ (tùy chọn)',h('pre',{},CLEAN),h('button',{class:'b',onclick:()=>navigator.clipboard.writeText(CLEAN)},'Copy SQL dọn dẹp'))]}};
+card('Cài đặt Supabase (chạy 1 lần trong SQL Editor)',h('label',{class:'f'},h('span',{},'Email admin'),ae),sql,h('button',{class:'b',onclick:()=>navigator.clipboard.writeText(pre.textContent)},'Copy SQL'),h('p',{class:'st'},'Chạy lại nhiều lần được, không xóa dữ liệu. Tài khoản admin: Authentication → Users → Add user (cùng email ở trên).')),card('Dọn dữ liệu cũ (tùy chọn)',h('pre',{},CLEAN),h('button',{class:'b',onclick:()=>navigator.clipboard.writeText(CLEAN)},'Copy SQL dọn dẹp')),card('Sửa lỗi “relation … does not exist” ở Lời chúc',h('p',{class:'st'},'Dùng khi sau khi xóa bảng cũ của ChatGPT, tab Lời chúc báo lỗi quyền.'),h('pre',{},FIXSQL),h('button',{class:'b',onclick:()=>navigator.clipboard.writeText(FIXSQL)},'Copy SQL sửa lỗi'))]}};
 const mkSQL=em=>`-- 1) Người quản trị (chỉ email này được sửa dữ liệu)
 create table if not exists site_admins(email text primary key);
 alter table site_admins enable row level security;
@@ -136,6 +136,28 @@ grant insert on site_events to anon, authenticated;
 grant select on site_events to authenticated;
 grant usage, select on sequence site_events_id_seq to anon, authenticated;
 grant select, update, delete on wishes to authenticated;`;
+const FIXSQL=`-- Bước 1 (chỉ xem): các policy còn nhắc tới bảng/hàm cũ của ChatGPT
+select schemaname, tablename, policyname, cmd from pg_policies
+where (coalesce(qual,'')||' '||coalesce(with_check,'')) ilike '%wedding%';
+
+-- Bước 2: xóa các policy đó rồi tạo lại quyền cho lời chúc
+do $$
+declare r record;
+begin
+  for r in select schemaname, tablename, policyname from pg_policies
+    where (coalesce(qual,'')||' '||coalesce(with_check,'')) ilike '%wedding%'
+  loop
+    execute format('drop policy %I on %I.%I', r.policyname, r.schemaname, r.tablename);
+  end loop;
+end $$;
+drop policy if exists "wishes public read" on wishes;
+create policy "wishes public read" on wishes for select to anon, authenticated using (status = 'visible');
+drop policy if exists "wishes public insert" on wishes;
+create policy "wishes public insert" on wishes for insert to anon, authenticated with check (true);
+drop policy if exists "wishes admin" on wishes;
+create policy "wishes admin" on wishes for all to authenticated using (is_site_admin()) with check (is_site_admin());
+grant select, insert on wishes to anon;
+grant select, insert, update, delete on wishes to authenticated;`;
 const CLEAN=`-- CHỈ chạy nếu không cần dữ liệu cũ do ChatGPT tạo (thư viện ảnh, phiên bản, điểm quiz cũ)
 drop view if exists wedding_cms_public;
 drop table if exists wedding_cms_versions, wedding_quiz_submissions, wedding_media_items, wedding_media, wedding_cms_admins, wedding_cms cascade;
@@ -154,7 +176,7 @@ L.forEach(x=>{const ph=x.photo_path?sb.storage.from('wish-photos').getPublicUrl(
 w.append(h('div',{class:'wish'},ph?h('img',{src:ph}):'',h('div',{class:'m'},h('b',{},x.name),' ',h('span',{class:'tag'+(vis?' v':'')},WSTAT[x.status]||x.status),h('div',{class:'st'},x.date),h('div',{},x.msg)),
 h('div',{style:'display:flex;flex-direction:column;gap:6px'},x.status!='visible'?B('Duyệt / Hiện',()=>act(sb.from('wishes').update({status:'visible'}).eq('id',x.id)),'p'):B('Ẩn',()=>act(sb.from('wishes').update({status:'hidden'}).eq('id',x.id))),
 B('Xóa',async()=>{if(!confirm('Xóa hẳn lời chúc của '+x.name+'? Không hoàn tác được.'))return;if(x.photo_path)await sb.storage.from('wish-photos').remove([x.photo_path]);act(sb.from('wishes').delete().eq('id',x.id))},'x'))))})};
-(async()=>{if(!sb)return w.textContent='Chưa kết nối Supabase';const r=await sb.from('wishes').select('*').order('created_at',{ascending:false});if(r.error)return w.textContent='Lỗi: '+r.error.message;rows=r.data;draw()})();
+(async()=>{if(!sb)return w.textContent='Chưa kết nối Supabase';const r=await sb.from('wishes').select('*').order('created_at',{ascending:false});if(r.error){w.textContent='Lỗi: '+r.error.message;if(/wedding|does not exist/i.test(r.error.message))w.append(h('p',{class:'st'},'Đây là lỗi còn sót từ bản admin cũ (quyền cũ nhắc tới bảng đã xóa). Chạy đoạn SQL dưới trong Supabase → SQL Editor, rồi tải lại trang.'),h('pre',{},FIXSQL),h('button',{class:'b',onclick:()=>navigator.clipboard.writeText(FIXSQL)},'Copy SQL sửa lỗi'));return}rows=r.data;draw()})();
 return [card('Chế độ duyệt',chk('Lời chúc mới phải được duyệt trước khi hiện lên web','wishes.moderate'),h('p',{class:'st'},'Áp dụng sau khi bấm “Lưu & xuất bản”. Tắt = lời chúc hiện ngay.')),card('Lời chúc của khách',bar,w)]};
 PANELS.features=function(){const pv=(...c)=>h('div',{class:'pv'},...c),days=()=>Math.ceil((new Date(cfg.countdown.target+':00+07:00')-Date.now())/864e5);
 const cdp=pv(),cu=()=>{cdp.innerHTML='';cdp.append(h('div',{style:`font:11.9px ${ff('home','mono')};color:${T().gray};text-align:center`},(days()>0?cfg.countdown.vi.replace('{d}',days()):cfg.countdown.doneVi)))};cu();
