@@ -793,18 +793,33 @@ function hcAnim(target,v0){   // spring with the release velocity = inertia, set
 }
 function homeOpenPhoto(i){   // Home photo -> Wedding tab, straight into the photo detail (uses the Wedding tab's own WD API, nothing in it is changed)
   show("wedding");
-  const f=document.getElementById("fr-wedding"), pk=CMS.pick(i)||{a:"wedding",i:i%20}, o={album:pk.a,i:pk.i,scr:"det",sub:"car",from:"car",ui:true};
+  const f=document.getElementById("fr-wedding"), pk=(HC.idx?{a:"wedding",i:HC.idx[i%HC.idx.length]}:CMS.pick(i))||{a:"wedding",i:i%20}, o={album:pk.a,i:pk.i,scr:"det",sub:"car",from:"car",ui:true};
   const go=()=>{ try{ f.contentWindow.WD._set(o); }catch(e){} };
   if(f&&f.contentWindow&&f.contentWindow.WD) go(); else if(f) f.addEventListener("load",()=>setTimeout(go,60),{once:true});
 }
-function hcInit(){
-  if(HC.els.length){ hcLayout(); return; }
-  const box=document.getElementById("hcar"), n=HOME_PHOTOS.length||HOME_PH.length; HC.N=n;
-  for(let i=0;i<n;i++){
+function hcSrc(){   // Home carousel = every photo of the Wedding album, in album order; colour placeholders while the album is empty
+  const L=(window.HC_ALBUM||[]).map((p,i)=>({p,i})).filter(o=>o&&o.p&&o.p.src);
+  return L.length?L:null;
+}
+function hcBuild(){
+  const box=document.getElementById("hcar"), L=hcSrc();
+  HC.els.forEach(el=>el.remove()); HC.els=[]; HC.pos=0;
+  const n=L?L.length:HOME_PH.length;
+  HC.idx=L?L.map(o=>o.i):null;
+  HC.N=Math.max(n,5);   // the ring has at least 5 slots, so 2 photos always show on each side (repeats if the album is shorter)
+  for(let i=0;i<HC.N;i++){
     const el=document.createElement("div"); el.className="hc";
-    if(HOME_PHOTOS.length) el.style.backgroundImage=`url("${HOME_PHOTOS[i]}")`; else el.style.background=HOME_PH[i%HOME_PH.length];
+    if(L) el.style.backgroundImage=`url("${L[i%n].p.src}")`; else el.style.background=HOME_PH[i%HOME_PH.length];
     box.appendChild(el); HC.els.push(el);
   }
+  hcLayout();
+}
+function hcInit(){
+  if(HC.inited){ hcLayout(); return; }
+  HC.inited=true;
+  window.addEventListener("albumchange",()=>hcBuild());
+  const box=document.getElementById("hcar");
+  hcBuild();
   let d=null;
   box.addEventListener("pointerdown",e=>{ cancelAnimationFrame(HC.raf); d={x:e.clientX,p:HC.pos,s:[[e.timeStamp,e.clientX]],m:0}; box.setPointerCapture(e.pointerId); box.classList.add("drag"); });
   box.addEventListener("pointermove",e=>{
@@ -1762,7 +1777,7 @@ button{font:inherit;color:inherit;background:none;border:0;cursor:pointer}
 
 /* ---- Chi tiết ảnh ---- */
 .wd-img{position:absolute;left:0;top:77.9px;width:390px;height:741.8px;background:var(--t-gray);overflow:hidden;touch-action:pan-y}
-.wd-shade{position:absolute;left:0;top:77.9px;width:390px;height:741.8px;pointer-events:none;transition:opacity .3s ease;background:linear-gradient(to bottom,rgba(0,0,0,0) 56.8%,rgba(0,0,0,.029) 63.7%,rgba(0,0,0,.069) 71.7%,rgba(0,0,0,.137) 79.7%,rgba(0,0,0,.225) 87.6%,rgba(0,0,0,.343) 95.6%,rgba(0,0,0,.402) 100%)}
+.wd-shade{position:absolute;left:0;top:47.9px;width:390px;height:771.8px;pointer-events:none;transition:opacity .3s ease;background:linear-gradient(to bottom,rgba(0,0,0,0) 58.5%,rgba(0,0,0,.029) 65.1%,rgba(0,0,0,.069) 72.8%,rgba(0,0,0,.137) 80.5%,rgba(0,0,0,.225) 88.1%,rgba(0,0,0,.343) 95.8%,rgba(0,0,0,.402) 100.0%)}
 .wd-ph{position:absolute;inset:0;will-change:transform}
 /* cửa sổ số: mực cao 51px (y 8.5→59.4 trong dòng 68px); đường cắt trên cách mực 7px (cách Viewing 8.3px), đường cắt dưới cách mực 6px (cách tên ảnh 6.2px) */
 .wd-odo{display:flex;height:63.9px;margin-top:1.5px}
@@ -2217,7 +2232,7 @@ const cropPosition=p=>{
       const ph=(x.photos||[]).map(p=>typeof p==="string"?{src:p}:p).filter(p=>p&&p.src);
       if(ph.length){ used=true; a.photos=ph.map((p,i)=>({t:{vi:p.vi||("Khoảnh khắc "+pad(i+1)),en:p.en||p.vi||("Moment "+pad(i+1))},src:p.src,date:p.date||DATE,place:p.place||PLACE,alt:p.vi||"Wedding photo",crop:{x:p.x==null?50:p.x,y:p.y==null?50:p.y},crops:p.crops||null})); a.cover=x.cover||a.photos[0].src; }
       else if(x.cover) a.cover=x.cover; }
-    if(used){ N=ALB.wedding.photos.length||20; window.CMS_PHOTOS=true; } })(window.CMS_CFG&&CMS_CFG.wedding&&CMS_CFG.wedding.albums);
+    if(used){ N=ALB.wedding.photos.length||20; window.CMS_PHOTOS=true; window.HC_ALBUM=ALB.wedding.photos; window.dispatchEvent(new Event("albumchange")); } })(window.CMS_CFG&&CMS_CFG.wedding&&CMS_CFG.wedding.albums);
   async function loadPublishedAlbums(){
     try{
       if(!window.supabase?.createClient) return;
@@ -2240,7 +2255,7 @@ const cropPosition=p=>{
         const coverIndex=rows.findIndex(row=>row.published_is_cover);
         ALB[section].cover=photos[Math.max(0,coverIndex)]?.src||photos[0]?.src||"";
       });
-      N=ALB[S.album]?.photos.length||20;
+      window.HC_ALBUM=ALB.wedding.photos; window.dispatchEvent(new Event("albumchange")); N=ALB[S.album]?.photos.length||20;
       S.i=Math.min(S.i,Math.max(0,N-1));
       buildCards(); buildGrid(); layout(true); paintInfo(); applyText(); paint();
     }catch(err){console.warn("Wedding albums could not be loaded:",err);}
