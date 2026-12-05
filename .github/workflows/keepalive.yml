@@ -1,0 +1,46 @@
+name: Keepalive
+
+on:
+  schedule:
+    - cron: '17 1,13 * * *'
+    - cron: '41 3 1,15 * *'
+  workflow_dispatch:
+
+permissions:
+  contents: write
+  actions: write
+
+jobs:
+  keepalive:
+    runs-on: ubuntu-latest
+    env:
+      SUPABASE_URL: ${{ secrets.SUPABASE_URL || 'https://ldqwjsiienhwbtlmmfbm.supabase.co' }}
+      SUPABASE_KEY: ${{ secrets.SUPABASE_ANON_KEY || 'sb_publishable_sPT36MmZYsnfP8YrBapEpQ_mrw3uEui' }}
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Gửi truy vấn tới database Supabase
+        run: |
+          hit () {
+            code=$(curl -s -o /tmp/out.txt -w '%{http_code}' \
+              -H "apikey: $SUPABASE_KEY" -H "Authorization: Bearer $SUPABASE_KEY" \
+              "$SUPABASE_URL/rest/v1/$1")
+            echo "$1 -> HTTP $code"
+            case "$code" in 2*) return 0 ;; *) cat /tmp/out.txt; return 1 ;; esac
+          }
+          hit "site_config?select=id&limit=1"
+          hit "wishes?select=id&limit=1" || true
+          hit "site_config?select=updated_at&limit=1" || true
+
+      - name: Giữ repo hoạt động (commit rỗng, chỉ chạy ngày 1 và 15)
+        if: github.event.schedule == '41 3 1,15 * *'
+        run: |
+          git config user.name "keepalive-bot"
+          git config user.email "keepalive-bot@users.noreply.github.com"
+          git commit --allow-empty -m "chore: keepalive $(date -u +%F)"
+          git push
+
+      - name: Bật lại workflow nếu bị tắt
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: gh workflow enable "$GITHUB_WORKFLOW" || true
