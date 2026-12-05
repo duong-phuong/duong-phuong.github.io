@@ -293,16 +293,18 @@ const CMS=(function(){
   function music(){ const m=cfg.music; if(!m||!m.url) return; const a=new Audio(m.url); a.loop=true; a.volume=Math.min(1,Math.max(0,+m.volume||.5));
     let on=m.auto===false?false:localStorage.getItem("mus_off")!=="1"; const b=document.createElement("button"); b.id="cmsMus";
     b.style.cssText="position:absolute;left:26.8px;top:66px;height:17.2px;padding:0 9px;border-radius:9px;background:var(--t-yellow);color:var(--t-black);font:500 11px var(--mono);line-height:17px;z-index:30;display:none";
-    const paint=()=>{ b.textContent=on?"♪ ON":"♪ OFF"; }; paint(); const play=()=>{ if(on) a.play().catch(()=>{}); else a.pause(); };
+    const paint=()=>{ b.textContent=on?"♪ ON":"♪ OFF"; }; paint(); let started=false; const play=()=>{ if(on&&!document.hidden){ started=true; a.play().catch(()=>{}); } else a.pause(); };
     b.onclick=e=>{ e.stopPropagation(); on=!on; try{ localStorage.setItem("mus_off",on?"0":"1"); }catch(x){} paint(); play(); };
     document.getElementById("app").appendChild(b);
     const first=()=>{ document.removeEventListener("pointerdown",first,true); play(); }; document.addEventListener("pointerdown",first,true);
+    document.addEventListener("visibilitychange",()=>{ if(document.hidden) a.pause(); else if(on&&started) a.play().catch(()=>{}); });
+    window.addEventListener("pagehide",()=>a.pause()); window.addEventListener("pageshow",()=>{ if(!document.hidden&&on&&started) a.play().catch(()=>{}); });
     setInterval(()=>{ let c; try{ c=CURRENT; }catch(e){} b.style.display=(c==="cover"||c==="home")?"block":"none"; },300); }
   api.track=(kind,val)=>{ if(PV) return; try{ fetch(SBU+"/rest/v1/site_events",{method:"POST",headers:{apikey:SBK,Authorization:"Bearer "+SBK,"Content-Type":"application/json",Prefer:"return=minimal"},body:JSON.stringify({kind,value:val==null?null:val,lang:lang()}),keepalive:true}).catch(()=>{}); }catch(e){} };
   api.cd=()=>{ const c=cfg.countdown; if(!c||!c.on) return ""; const d=Math.ceil((tm(c.target||"2027-12-20T00:00")-Date.now())/864e5), L=lang()==="en"?"en":"vi";
     const txt=d>0?String(c[L]||"").replace("{d}",d):String(c[L==="en"?"doneEn":"doneVi"]||""); if(!txt) return "";
     return '<text class="m5" x="195" y="676" text-anchor="middle" font-size="11.8701" letter-spacing="-0.4748" fill="var(--t-gray)">'+esc(txt)+'</text>'; };
-  const e0=api.early; api.early=function(){ e0(); if(cfg.share&&cfg.share.title) document.title=cfg.share.title; gate(); music(); if(!PV&&!sessionStorage.getItem("cms_v")){ sessionStorage.setItem("cms_v","1"); api.track("visit"); } };
+  const e0=api.early; api.early=function(){ e0(); { const m=document.getElementById("safariThemeColor"); if(m) m.setAttribute("content",_ct("cover","navy")); } if(cfg.share&&cfg.share.title) document.title=cfg.share.title; gate(); music(); if(!PV&&!sessionStorage.getItem("cms_v")){ sessionStorage.setItem("cms_v","1"); api.track("visit"); } };
 
   if(!PV) fetch(SBU+"/rest/v1/site_config?id=eq.1&select=data",{headers:{apikey:SBK,Authorization:"Bearer "+SBK}}).then(r=>r.json()).then(j=>{
     const d=j&&j[0]&&j[0].data; if(!d) return; const s=JSON.stringify(d);
@@ -311,6 +313,10 @@ const CMS=(function(){
   return api;
 })();
 function _tv(n){ return getComputedStyle(document.documentElement).getPropertyValue("--t-"+n).trim(); }
+function _ct(tab,k){ const o=(CMS.cfg.themeTabs||{})[tab]; return (o&&o[k])||_tv(k); }
+function _tk(n){ return n==="result"||n==="gift"?"quiz":n; }
+function _rgb(h){ h=String(h).trim(); if(/^#[0-9a-f]{3}$/i.test(h)) h="#"+h.slice(1).split("").map(c=>c+c).join(""); return [1,3,5].map(i=>parseInt(h.slice(i,i+2),16)); }
+function _barYel(){ const y=_ct("cover","yellow"); return /^#f6e600$/i.test(y)?[255,230,0]:_rgb(y); }
 CMS.early();
 function orderForToday(){
   const d=new Date(); let s=(d.getFullYear()*10000+(d.getMonth()+1)*100+d.getDate())>>>0;
@@ -633,8 +639,8 @@ function show(name){
     // coming back from Quiz (yellow header): hand Safari a fresh meta tag so it re-reads the colour instead of keeping the yellow
     if(safariTheme && name!=="quiz" && document.getElementById("v-quiz").classList.contains("on")){ const fresh=safariTheme.cloneNode(false); safariTheme.replaceWith(fresh); safariTheme=fresh; }
     if(safariTheme){
-      if(isSafariShell) safariTheme.setAttribute("content",name==="home"?_tv('paper'):_tv('cream'));
-      else if(isTab) safariTheme.setAttribute("content",_tv('paper'));
+      if(isSafariShell) safariTheme.setAttribute("content",name==="home"?_ct('home','paper'):_ct(_tk(name),'cream'));
+      else if(isTab) safariTheme.setAttribute("content",_ct(_tk(name),'paper'));
       else safariTheme.removeAttribute("content");
     }
   }
@@ -1374,10 +1380,10 @@ function pillAnim(x,y,dur,done){
 /* ---- status bar + toolbar follow the circle frame by frame ----
    Every frame, from the exact circle that setDisc draws (centre x,y radius r) we measure how much of the top strip (status bar)
    and of the bottom strip (toolbar) the circle covers, and paint those strips with that average colour (+ the exact circle edge). */
-const BAR_TOP_H=60, BAR_BOT_H=90, BAR_YEL=[255,230,0];
+const BAR_TOP_H=60, BAR_BOT_H=90, BAR_YEL=_barYel();
 let BAR_LAST_HEX="";
 let BAR_MODE="grow", BAR_T0=null;   // "shrink": the status bar stays yellow until the circle's top edge reaches BAR_TRIG (it is leaving the status area), then switches to cream in BAR_FADE ms
-const BAR_TRIG=24, BAR_FADE=90, BAR_CREAM=[255,254,249];   // BAR_TRIG = y (px) of the circle's top edge that triggers the switch (smaller = later); BAR_FADE = duration of the quick switch
+const BAR_TRIG=24, BAR_FADE=90, BAR_CREAM=_rgb(_ct("home","paper"));   // BAR_TRIG = y (px) of the circle's top edge that triggers the switch (smaller = later); BAR_FADE = duration of the quick switch
 function barEl(id,css){ let e=document.getElementById(id); if(!e){ e=document.createElement("div"); e.id=id; e.style.cssText="position:fixed;left:0;right:0;z-index:-1;pointer-events:none;"+css; document.body.appendChild(e); } return e; }
 function barCover(cx,cy,r,W,y0,y1){   // fraction (0..1) of the strip [0,W] x [y0,y1] that lies inside the circle
   const N=48, h=y1-y0; let s=0;
@@ -1386,7 +1392,7 @@ function barCover(cx,cy,r,W,y0,y1){   // fraction (0..1) of the strip [0,W] x [y
 }
 function barSync(x,y,r){
   const ar=document.getElementById("app").getBoundingClientRect(), W=window.innerWidth, H=window.innerHeight, cx=ar.left+x, cy=ar.top+y;
-  const m=/(\d+)\D+(\d+)\D+(\d+)/.exec(document.body.style.backgroundColor||""), bg=m?[+m[1],+m[2],+m[3]]:[34,50,75];   // colour outside the circle at this frame
+  const m=/(\d+)\D+(\d+)\D+(\d+)/.exec(document.body.style.backgroundColor||""), bg=m?[+m[1],+m[2],+m[3]]:_rgb(_ct("cover","navy"));   // colour outside the circle at this frame
   const mix=k=>bg.map((v,i)=>Math.round(v+(BAR_YEL[i]-v)*k)), hex=c=>"#"+c.map(v=>v.toString(16).padStart(2,"0")).join("");
   let hT=hex(mix(barCover(cx,cy,r,W,0,BAR_TOP_H))), hB=hex(mix(barCover(cx,cy,r,W,H-BAR_BOT_H,H))), hBg=hex(bg), shrink=BAR_MODE==="shrink";
   if(shrink){   // status bar: yellow while the yellow still reaches it; the moment the circle's top edge leaves the status area -> quick switch to cream
@@ -1403,7 +1409,7 @@ function barSync(x,y,r){
 }
 function barFinal(){   // motion finished: Home takes over the colours
   ["shellTop","shellBottom"].forEach(id=>{ const e=document.getElementById(id); if(e) e.remove(); });
-  BAR_LAST_HEX=""; BAR_MODE="grow"; BAR_T0=null; const t=document.getElementById("safariThemeColor"); if(t) t.setAttribute("content",_tv('paper'));
+  BAR_LAST_HEX=""; BAR_MODE="grow"; BAR_T0=null; const t=document.getElementById("safariThemeColor"); if(t) t.setAttribute("content",_ct('home','paper'));
 }
 function burstAnim(a,b,dur,done,ef){
   const el=document.getElementById("burst"), t0=performance.now();
@@ -1466,7 +1472,7 @@ function coverGo(){
   if(BURSTING) return; BURSTING=true; BAR_MODE="grow"; BAR_T0=null;
   const c={x:CTA_X,y:CTA_Y+COVER_OFFSET_Y};
   // 1) yellow spreads over the whole page; the outer surround follows the same 700 ms bloom.
-  tweenShellBackground("var(--t-navy)","var(--t-yellow)",700,ease);
+  tweenShellBackground(_ct("cover","navy"),_ct("cover","yellow"),700,ease);
   pillAnim(c.x,c.y,700,()=>{
     const shellApp=document.getElementById("app");
     const shellTheme=document.getElementById("safariThemeColor");
@@ -1486,7 +1492,7 @@ function coverGo(){
         document.body.classList.add("safari-home");
         shellApp.classList.remove("safari-cover");
         shellApp.classList.add("safari-home");
-        tweenShellBackground("var(--t-yellow)","var(--t-paper)",520,p=>p*p*(0.4+0.6*p));
+        tweenShellBackground(_ct("cover","yellow"),_ct("home","paper"),520,p=>p*p*(0.4+0.6*p));
         burstAnim(()=>({x:hx(),y:hy(),r:RF()}),()=>({x:hx(),y:hy(),r:CIRC_R-3}),520,()=>{
           const nb=document.getElementById("burstText"); nb.classList.remove("on"); nb.style.clipPath="";   // already fully cut away by now
           const t0=performance.now(), D=600, R1=CIRC_R-3, R2=CAPH/2;
@@ -1689,7 +1695,7 @@ button{font:inherit;color:inherit;background:none;border:0;cursor:pointer}
 /* ---- Gallery ---- */
 .wd-gt{position:absolute;left:0;right:0;top:16.2px;text-align:center;font:600 33.2px/40px var(--mono);letter-spacing:-.04em}
 .wd-gc{position:absolute;left:30.8px;width:328.4px;height:191.6px;border-radius:4.98px;background:var(--t-gray);overflow:hidden;cursor:pointer}
-.wd-gc img,.wd-th img,.wd-card img,.wd-img img{width:100%;height:100%;object-fit:cover;display:block;pointer-events:none}
+.wd-gc img,.wd-th img,.wd-card img,.wd-img img{width:100%;height:100%;object-fit:cover;display:block;pointer-events:none}.wd-ph{overflow:hidden}
 .wd-gcap{position:absolute;left:0;right:0;text-align:center;font:600 21.4px/26px var(--sans)}
 .wd-gsub{position:absolute;left:0;right:0;text-align:center;font:italic 600 12.3px/16px var(--mono)}
 
@@ -2185,7 +2191,8 @@ if(document.fonts&&document.fonts.load){ document.fonts.load('650 11.68px Inter'
   const $=id=>document.getElementById(id);
   const root=$("wd"), view=$("v-wedding"), app=$("app");
   const pad=n=>String(n).padStart(2,"0");
-  const cropPosition=p=>{
+  const cropCss=(p,f)=>{ const d=(p&&p.crops&&p.crops[f])||(p&&p.crop)||{}, cl=(v,a,b,df)=>{ v=Number(v); return d&&Number.isFinite(v)?Math.max(a,Math.min(b,v)):df; }, x=cl(d.x,0,100,50), y=cl(d.y,0,100,50), z=cl(d.z,1,5,1); return "object-position:"+x+"% "+y+"%"+(z>1.001?";transform:scale("+z+");transform-origin:"+x+"% "+y+"%":""); };
+const cropPosition=p=>{
     const d=p?.crop||{}, x=d.x==null?NaN:Number(d.x), y=d.y==null?NaN:Number(d.y);
     return (Number.isFinite(x)?Math.max(0,Math.min(100,x)):50)+"% "+
            (Number.isFinite(y)?Math.max(0,Math.min(100,y)):50)+"%";
@@ -2208,7 +2215,7 @@ if(document.fonts&&document.fonts.load){ document.fonts.load('650 11.68px Inter'
   (function(c){ if(!c) return; let used=false;
     for(const k in c){ const a=ALB[k], x=c[k]; if(!a||!x) continue; if(x.vi) a.t.vi=x.vi; if(x.en) a.t.en=x.en; if(x.sub) a.sub=x.sub;
       const ph=(x.photos||[]).map(p=>typeof p==="string"?{src:p}:p).filter(p=>p&&p.src);
-      if(ph.length){ used=true; a.photos=ph.map((p,i)=>({t:{vi:p.vi||("Khoảnh khắc "+pad(i+1)),en:p.en||p.vi||("Moment "+pad(i+1))},src:p.src,date:p.date||DATE,place:p.place||PLACE,alt:p.vi||"Wedding photo",crop:{x:p.x==null?50:p.x,y:p.y==null?50:p.y}})); a.cover=x.cover||a.photos[0].src; }
+      if(ph.length){ used=true; a.photos=ph.map((p,i)=>({t:{vi:p.vi||("Khoảnh khắc "+pad(i+1)),en:p.en||p.vi||("Moment "+pad(i+1))},src:p.src,date:p.date||DATE,place:p.place||PLACE,alt:p.vi||"Wedding photo",crop:{x:p.x==null?50:p.x,y:p.y==null?50:p.y},crops:p.crops||null})); a.cover=x.cover||a.photos[0].src; }
       else if(x.cover) a.cover=x.cover; }
     if(used){ N=ALB.wedding.photos.length||20; window.CMS_PHOTOS=true; } })(window.CMS_CFG&&CMS_CFG.wedding&&CMS_CFG.wedding.albums);
   async function loadPublishedAlbums(){
@@ -2262,7 +2269,7 @@ if(document.fonts&&document.fonts.load){ document.fonts.load('650 11.68px Inter'
            "-1":[-18,192.0,143.7,253.2,"var(--t-gray3)",9,1]};
   const SY=190, TINT={"0":0,"1":.6,"2":.75,"3":.85,"-1":.6};
   function slot(rel){
-    if(rel>3) return [P[3][0],P[3][1],P[3][2],P[3][3],P[3][4],6,0];
+    if(rel>3) return [P[3][0]+(rel-3)*110,P[3][1],P[3][2],P[3][3],P[3][4],6,1];   // waiting off-screen on the right, slides in as it comes up
     if(rel<-1) return [-70,P["-1"][1],P["-1"][2],P["-1"][3],P["-1"][4],8,0];
     return P[rel];
   }
@@ -2270,22 +2277,29 @@ if(document.fonts&&document.fonts.load){ document.fonts.load('650 11.68px Inter'
     const box=$("wd-cards"); box.innerHTML="";
     ALB[S.album].photos.forEach(p=>{
       const c=document.createElement("div"); c.className="wd-card nt";
-      c.innerHTML=(p.src?'<img src="'+p.src+'" alt="" style="object-position:'+cropPosition(p)+'">':"")+'<div class="wd-tint"></div>';
+      c.innerHTML=(p.src?'<img src="'+p.src+'" alt="" style="'+cropCss(p,'car')+'">':"")+'<div class="wd-tint"></div>';
       box.appendChild(c);
     });
   }
   function layout(instant){
-    const cs=$("wd-cards").children, ph=ALB[S.album].photos;
-    for(let j=0;j<cs.length;j++){
-      let rel=((j-S.i)%N+N)%N; if(rel>=N/2) rel-=N;
-      const s=slot(rel), c=cs[j], has=!!ph[j].src;
-      if(instant) c.classList.add("nt");
+    const cs=$("wd-cards").children, ph=ALB[S.album].photos, jl=[];
+    const put=(c,s,has,rel)=>{
       c.style.left=s[0]+"px"; c.style.top=(s[1]-SY)+"px"; c.style.width=s[2]+"px"; c.style.height=s[3]+"px";
       c.style.borderRadius=(s[3]*.0316)+"px"; c.style.zIndex=s[5]; c.style.opacity=s[6];
       c.style.backgroundColor=has?"var(--t-gray)":s[4];
       c.lastChild.style.opacity=has?(TINT[rel]!==undefined?TINT[rel]:.9):0;
+    };
+    for(let j=0;j<cs.length;j++){
+      let rel=((j-S.i)%N+N)%N; if(rel>=N/2) rel-=N;
+      const s=slot(rel), c=cs[j], has=!!ph[j].src, d=c._r===undefined?0:rel-c._r; c._r=rel;
+      if(instant) c.classList.add("nt");
+      if(!instant&&Math.abs(d)>=2){   // the card wraps around the ring: it never flies across the screen, it comes in from the right (next) / left (previous)
+        c.classList.add("nt");
+        if(s[6]===0){ put(c,s,has,rel); jl.push([c,null]); }
+        else { put(c,[d>0?420:-170,s[1],s[2],s[3],s[4],s[5],1],has,rel); jl.push([c,s,has,rel]); }
+      } else put(c,s,has,rel);
     }
-    if(instant){ void box_reflow(); for(let j=0;j<cs.length;j++) cs[j].classList.remove("nt"); }
+    if(instant||jl.length){ void box_reflow(); jl.forEach(a=>{ a[0].classList.remove("nt"); if(a[1]) put(a[0],a[1],a[2],a[3]); }); if(instant) for(let j=0;j<cs.length;j++) cs[j].classList.remove("nt"); }
   }
   function box_reflow(){ return $("wd-cards").offsetWidth; }
 
@@ -2294,7 +2308,7 @@ if(document.fonts&&document.fonts.load){ document.fonts.load('650 11.68px Inter'
     const g=$("wd-gridin"); g.innerHTML="";
     ALB[S.album].photos.forEach((p,i)=>{
       const c=document.createElement("div"); c.className="wd-cell"; c.dataset.i=i;
-      c.innerHTML='<div class="wd-th">'+(p.src?'<img src="'+p.src+'" alt="" style="object-position:'+cropPosition(p)+'">':"")+'</div><div class="wd-tk"><span>'+(i+1)+'</span></div>';
+      c.innerHTML='<div class="wd-th">'+(p.src?'<img src="'+p.src+'" alt="" style="'+cropCss(p,'th')+'">':"")+'</div><div class="wd-tk"><span>'+(i+1)+'</span></div>';
       g.appendChild(c);
     });
   }
@@ -2365,7 +2379,7 @@ if(document.fonts&&document.fonts.load){ document.fonts.load('650 11.68px Inter'
     endPhoto();
     const nw=document.createElement("div"); nw.className="wd-ph";
     nw.style.background=p.src?"var(--t-gray)":(S.i%2?"var(--t-gray)":"var(--t-gray)");       // placeholder lệch nhẹ 2 tông để thấy chuyển động Push
-    if(p.src) nw.innerHTML='<img src="'+p.src+'" alt="" style="object-position:'+cropPosition(p)+'">';
+    if(p.src) nw.innerHTML='<img src="'+p.src+'" alt="" style="'+cropCss(p,'det')+'">';
     if(!dir||!host.lastElementChild){ host.innerHTML=""; host.appendChild(nw); return; }
     const old=host.lastElementChild; host.appendChild(nw);
     const opt={duration:PUSH_MS,easing:PUSH_EASE,fill:"both"};
@@ -2396,7 +2410,7 @@ if(document.fonts&&document.fonts.load){ document.fonts.load('650 11.68px Inter'
     [["wedding",1],["story",2]].forEach(a=>{
       const al=ALB[a[0]];
       $("wd-gcap"+a[1]).textContent=al.t[L]; $("wd-gsub"+a[1]).textContent=al.sub;
-      $("wd-gc"+a[1]).innerHTML=al.cover?'<img src="'+al.cover+'" alt="" style="object-position:'+cropPosition(al.photos.find(function(p){return p.src===al.cover})||{})+'">':"";
+      $("wd-gc"+a[1]).innerHTML=al.cover?'<img src="'+al.cover+'" alt="" style="'+cropCss(al.photos.find(function(p){return p.src===al.cover})||{},'cov')+'">':"";
     });
   }
   function paint(){
@@ -2555,7 +2569,7 @@ if(document.fonts&&document.fonts.load){ document.fonts.load('650 11.68px Inter'
     try{
       const P=window.parent; if(!P||P===window) return;
       const d=P.document, m=d.getElementById("safariThemeColor");
-      if(m) m.setAttribute("content",c||"var(--t-paper)");
+      if(m) m.setAttribute("content",c?_tv('gray'):_tv('paper'));
       d.documentElement.style.backgroundColor=c||""; d.body.style.backgroundColor=c||"";
       if(c) d.documentElement.style.setProperty("--bar",c); else d.documentElement.style.removeProperty("--bar");
     }catch(_){}
@@ -3899,10 +3913,10 @@ function loadWishes(){
 }
 function shrinkPhoto(dataUrl){
   return new Promise((res,rej)=>{ const im=new Image();
-    im.onload=()=>{ const k=Math.min(1,1200/Math.max(im.naturalWidth,im.naturalHeight));
+    im.onload=()=>{ const k=Math.min(1,2000/Math.max(im.naturalWidth,im.naturalHeight));
       const w=Math.round(im.naturalWidth*k), h=Math.round(im.naturalHeight*k);
       const c=document.createElement("canvas"); c.width=w; c.height=h; c.getContext("2d").drawImage(im,0,0,w,h);
-      c.toBlob(b=>b?res({blob:b,w,h}):rej(new Error("photo")),"image/jpeg",0.85); };
+      c.toBlob(b=>b?res({blob:b,w,h}):rej(new Error("photo")),"image/jpeg",0.9); };
     im.onerror=()=>rej(new Error("photo")); im.src=dataUrl; });
 }
 async function sendWish(name,date,msg,photo,iw,ih,crop){
