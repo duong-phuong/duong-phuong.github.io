@@ -17,7 +17,7 @@ jobs:
       SUPABASE_URL: ${{ secrets.SUPABASE_URL || 'https://ldqwjsiienhwbtlmmfbm.supabase.co' }}
       SUPABASE_KEY: ${{ secrets.SUPABASE_ANON_KEY || 'sb_publishable_sPT36MmZYsnfP8YrBapEpQ_mrw3uEui' }}
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v6
 
       - name: Gửi truy vấn tới database Supabase
         run: |
