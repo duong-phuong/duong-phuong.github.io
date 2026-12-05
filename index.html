@@ -261,16 +261,24 @@ const CMS=(function(){
   let cfg={}; try{ cfg=JSON.parse(localStorage.getItem(PV?"cms_preview":K)||"{}")||{}; }catch(e){}
   const DEFT={"navy": "#22324B", "yellow": "#F6E600", "red": "#F43C1E", "paper": "#FFFEF9", "cream": "#FFFAEC", "sand": "#F3EDE1", "ink": "#333333", "black": "#121212", "gray": "#666666", "gray2": "#999999", "gray3": "#B3B3B3", "gray4": "#E6E6E6"}, D=document.documentElement;
   const th=Object.assign({},DEFT,cfg.theme||{}); for(const k in th) D.style.setProperty("--t-"+k,th[k]);
-  const api={cfg,PV,
+  const TT=cfg.themeTabs||{}, tv=o=>Object.keys(o||{}).map(k=>"--t-"+k+":"+o[k]+";").join("");
+  { const sc=document.createElement("style"); const AL="--cream:var(--t-cream);--card:var(--t-paper);--card-on:var(--t-cream);--gray:var(--t-gray);--yellow:var(--t-yellow);--red:var(--t-red);--ink:var(--t-black);--text:var(--t-ink);"; sc.textContent=[["#v-cover","cover"],["#v-home","home"],["#v-quiz,#v-gift,#v-result","quiz"],["#navwrap","nav"]].filter(x=>TT[x[1]]&&Object.keys(TT[x[1]]).length).map(x=>x[0]+"{"+tv(TT[x[1]])+AL+"}").join(""); document.head.appendChild(sc);
+    if(TT.cover&&TT.cover.navy){ const ap=document.getElementById("app"); if(ap) ap.style.backgroundColor=TT.cover.navy; } }
+  const api={cfg,PV,map:[],pick(i){return api.map[i]||null},
     inject(name){ // vars + config for the Wedding / Wishes / Location frames
-      let c=""; for(const k in th) c+="--t-"+k+":"+th[k]+";";
-      return '<style>html:root{'+c+'}</style><script>window.CMS_CFG='+JSON.stringify(cfg).replace(/</g,"\\u003c")+';function _tv(n){return getComputedStyle(document.documentElement).getPropertyValue("--t-"+n).trim()}<\/script>';
+      const thn=Object.assign({},th,TT[name]||{}); let c=""; for(const k in thn) c+="--t-"+k+":"+thn[k]+";";
+      return '<style>html:root{'+c+'}'+(TT.nav&&Object.keys(TT.nav).length?'#navwrap{'+tv(TT.nav)+AL+'}':'')+'</style><script>window.CMS_CFG='+JSON.stringify(cfg).replace(/</g,"\\u003c")+';function _tv(n){return getComputedStyle(document.documentElement).getPropertyValue("--t-"+n).trim()}<\/script>';
     },
     early(){
       const c=cfg.cover; if(c){ const t=(id,v)=>{ const e=document.getElementById(id); if(e&&v) e.textContent=v; }; t("cvTitle",c.title); t("cvTitleY",c.title); t("cvEye",c.eyebrow); t("cvDate",c.date); t("cvCtaTxt",c.cta); }
       const q=cfg.quiz; if(q){ if(q.questions&&q.questions.length===QUESTIONS.length) QUESTIONS.splice(0,QUESTIONS.length,...q.questions); if(q.options&&q.options.length===OPTIONS.length) OPTIONS.splice(0,OPTIONS.length,...q.options); if(q.tiers&&q.tiers.length) TIERS.splice(0,TIERS.length,...q.tiers.map(x=>({min:+x.min,vi:x.vi,en:x.en}))); }
     },
-    home(){ const h=cfg.home; if(!h) return; ["vi","en"].forEach(k=>{ if(h[k]) Object.assign(HOME_T[k],h[k]); }); const p=(h.photos||[]).filter(Boolean); if(p.length) HOME_PHOTOS.push(...p); }
+    home(){ const h=cfg.home; if(!h) return; ["vi","en"].forEach(k=>{ if(h[k]) Object.assign(HOME_T[k],h[k]); });
+      const A=(cfg.wedding&&cfg.wedding.albums)||{}, nrm=a=>((A[a]&&A[a].photos)||[]).map(x=>typeof x==="string"?{src:x}:x);
+      if(Array.isArray(h.picks)&&h.picks.length){ h.picks.forEach(pk=>{ let u="",m=null;
+          if(pk.a==="wedding"||pk.a==="story"){ const L=nrm(pk.a), x=L[pk.i]; u=(x&&x.src)||""; if(u) m={a:pk.a,i:L.slice(0,pk.i).filter(y=>y&&y.src).length}; } else u=pk.src||"";
+          if(u){ HOME_PHOTOS.push(u); api.map.push(m); } }); }
+      else { const p=(h.photos||[]).filter(Boolean); if(p.length) HOME_PHOTOS.push(...p); } }
   };
   
   const esc=x=>String(x).replace(/[&<>]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;"}[c]));
@@ -779,7 +787,7 @@ function hcAnim(target,v0){   // spring with the release velocity = inertia, set
 }
 function homeOpenPhoto(i){   // Home photo -> Wedding tab, straight into the photo detail (uses the Wedding tab's own WD API, nothing in it is changed)
   show("wedding");
-  const f=document.getElementById("fr-wedding"), o={album:"wedding",i:i%20,scr:"det",sub:"car",from:"car",ui:true};
+  const f=document.getElementById("fr-wedding"), pk=CMS.pick(i)||{a:"wedding",i:i%20}, o={album:pk.a,i:pk.i,scr:"det",sub:"car",from:"car",ui:true};
   const go=()=>{ try{ f.contentWindow.WD._set(o); }catch(e){} };
   if(f&&f.contentWindow&&f.contentWindow.WD) go(); else if(f) f.addEventListener("load",()=>setTimeout(go,60),{once:true});
 }
@@ -2388,7 +2396,7 @@ if(document.fonts&&document.fonts.load){ document.fonts.load('650 11.68px Inter'
     [["wedding",1],["story",2]].forEach(a=>{
       const al=ALB[a[0]];
       $("wd-gcap"+a[1]).textContent=al.t[L]; $("wd-gsub"+a[1]).textContent=al.sub;
-      $("wd-gc"+a[1]).innerHTML=al.cover?'<img src="'+al.cover+'" alt="">':"";
+      $("wd-gc"+a[1]).innerHTML=al.cover?'<img src="'+al.cover+'" alt="" style="object-position:'+cropPosition(al.photos.find(function(p){return p.src===al.cover})||{})+'">':"";
     });
   }
   function paint(){
