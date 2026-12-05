@@ -766,19 +766,23 @@ const HOME_PHOTOS=[];   // photo URLs go here, e.g. ["img/1.jpg","img/2.jpg",...
 CMS.home();
 const HOME_PH=["#E07A5F","#3D85C6","#81B29A","#F2CC8F","#9B72AA"];
 const HC={pos:0,N:0,els:[],raf:0};
-const HC_G={cx:64.95,lx:-32.58,rx:161.91,sy:21.51,ch:354.8,sh:311.8,w:260.67,cr:7.4,sr:6.94,blur:3,step:117,sideOp:0.5};   // design 2__Home-2.ai; sideOp = opacity of the photos behind; the side photos run 1/8 of their width past the screen edge (lx/rx) to show there is more to swipe
+const HC_G={cx:27.2,lx:-32.58,rx:161.91,sy:21.51,ch:354.8,sh:311.8,w:260.67,cr:7.4,sr:6.94,blur:3,step:117,sideOp:0.5};   // design 2__Home-2.ai; sideOp = opacity of the photos behind; the side photos run 1/8 of their width past the screen edge (lx/rx) to show there is more to swipe
 function hcLayout(){
-  const g=HC_G;
+  // each card behind is 20% smaller (width and height) than the one in front; 3 cards show on the right, 1 on the left
+  const g=HC_G, mR=g.cx+g.w, KR=[g.cx+60,g.cx+30,mR,mR+40,mR+70,mR+96];   // right edge at k = -2 … 3
+  const RX=k=>{ const j=Math.max(-2,Math.min(2,Math.floor(k))); return KR[j+2]+(KR[j+3]-KR[j+2])*(k-j); };
   HC.els.forEach((el,i)=>{
     let k=i-HC.pos; k-=HC.N*Math.round(k/HC.N);
-    const a=Math.min(1,Math.abs(k)), side=k<0?g.lx:g.rx;
-    el.style.display=Math.abs(k)>2?"none":"block";
-    el.style.transform=`translate(${(g.cx+(side-g.cx)*a).toFixed(2)}px,${(g.sy*a).toFixed(2)}px)`;
-    el.style.height=(g.ch+(g.sh-g.ch)*a).toFixed(2)+"px";
-    el.style.borderRadius=(g.cr+(g.sr-g.cr)*a).toFixed(2)+"px";
+    const ak=Math.abs(k), sc=Math.pow(0.8,Math.min(ak,3)), W=g.w*sc, H=g.ch*sc;
+    el.style.display=ak>3?"none":"block";
+    el.style.width=W.toFixed(2)+"px";
+    el.style.height=H.toFixed(2)+"px";
+    el.style.transform=`translate(${(RX(k)-W).toFixed(2)}px,${((g.ch-H)/2).toFixed(2)}px)`;
+    el.style.borderRadius=(g.cr*sc).toFixed(2)+"px";
+    const a=Math.min(1,ak);
     el.style.filter=a>0.001?`grayscale(${a.toFixed(3)}) blur(${(a*g.blur).toFixed(2)}px)`:"none";
-    const ak=Math.abs(k); el.style.opacity=(ak<=1?1-(1-g.sideOp)*ak:g.sideOp*Math.max(0,2-ak)).toFixed(3);   // behind photos are faded; the one coming from further away fades in
-    el.style.zIndex=String(100-Math.round(Math.abs(k)*20));
+    el.style.opacity=(ak<=1?1-(1-g.sideOp)*ak:g.sideOp*Math.max(0,4-ak)/3).toFixed(3);
+    el.style.zIndex=String(100-Math.round(ak*20));
   });
 }
 function hcAnim(target,v0){   // spring with the release velocity = inertia, settles on a whole photo
@@ -806,7 +810,7 @@ function hcBuild(){
   HC.els.forEach(el=>el.remove()); HC.els=[]; HC.pos=0;
   const n=L?L.length:HOME_PH.length;
   HC.idx=L?L.map(o=>o.i):null;
-  HC.N=Math.max(n,5);   // the ring has at least 5 slots, so 2 photos always show on each side (repeats if the album is shorter)
+  HC.N=Math.max(n,7);   // the ring has at least 5 slots, so 2 photos always show on each side (repeats if the album is shorter)
   for(let i=0;i<HC.N;i++){
     const el=document.createElement("div"); el.className="hc";
     if(L) el.style.backgroundImage=`url("${L[i%n].p.src}")`; else el.style.background=HOME_PH[i%HOME_PH.length];
