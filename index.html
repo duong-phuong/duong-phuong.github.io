@@ -106,9 +106,9 @@ html:has(#v-cover.on),body:has(#v-cover.on),html:has(#v-home.on),body:has(#v-hom
 #hcar{position:absolute;left:0;top:258.52px;width:390px;height:354.8px;perspective:700px;touch-action:pan-y;cursor:grab;user-select:none;-webkit-user-select:none}
 #hcar.drag{cursor:grabbing}
 #homeSvg,#hcar,#hcd{translate:0 var(--home-dy,0px);transition:translate .2s ease-out}   /* Home content moves up when the browser bars leave less room (see homeFit) */
-#hcd{position:absolute;z-index:30;left:0;top:768px;width:390px;height:28px;display:none;justify-content:center;pointer-events:none;font:600 24px/28px var(--mono);color:var(--t-paper)}   /* h:m:s countdown, 15px under the "days left" line */
+#hcd{position:absolute;z-index:10;left:0;top:768px;width:390px;height:28px;display:none;justify-content:center;pointer-events:none;font:600 24px/28px var(--mono);color:var(--t-paper)}   /* h:m:s countdown, 15px under the "days left" line */
 #hcd.on{display:flex}
-#hcdLbl{position:absolute;z-index:30;left:0;top:745px;width:390px;height:14px;line-height:14px;text-align:center;font:500 11.87px/14px var(--mono);letter-spacing:-.4748px;color:var(--t-gray4);pointer-events:none}
+#hcdLbl{position:absolute;z-index:10;left:0;top:745px;width:390px;height:14px;line-height:14px;text-align:center;font:500 11.87px/14px var(--mono);letter-spacing:-.4748px;color:var(--t-gray4);pointer-events:none}
 .hcd-d{display:block;width:.6em;height:28px;overflow:hidden}
 .hcd-s{display:flex;flex-direction:column}
 .hcd-s i{display:block;flex:none;height:28px;font-style:normal;text-align:center}
