@@ -870,9 +870,10 @@ function hcdBoot(){
   if(v.classList.contains("on")){ HCD.was=true; hcdTick("intro"); } else hcdTick("set");
   (function loop(){ hcdTick(); setTimeout(loop,1000-(Date.now()%1000)+8); })();
 }
+if(document.readyState==="loading") document.addEventListener("DOMContentLoaded",()=>hcdBoot()); else hcdBoot();
 function hcInit(){
   if(HC.inited){ hcLayout(); return; }
-  HC.inited=true; hcdBoot();
+  HC.inited=true;
   window.addEventListener("albumchange",()=>hcBuild());
   const box=document.getElementById("hcar");
   hcBuild();
