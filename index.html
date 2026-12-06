@@ -26,6 +26,9 @@ body.safari-home{background:var(--t-paper)}
 html.safari-tab,body.safari-tab{background:var(--t-paper)}
 /* dải màu cố định sát mép trên/dưới (nằm sau nội dung): Safari lấy màu thanh trạng thái / thanh công cụ từ đây = màu nền trang (hoặc màu ảnh khi zoom) */
 body.safari-tab::before,body.safari-tab::after,body.safari-home::before,body.safari-home::after{content:"";position:fixed;left:0;right:0;height:64px;z-index:-1;pointer-events:none;background:var(--bar,var(--t-paper))}
+html.safari-result,body.safari-result{background:var(--t-yellow)}
+body.safari-result::before,body.safari-result::after{content:"";position:fixed;left:0;right:0;height:64px;z-index:-1;pointer-events:none;background:var(--t-yellow)}
+body.safari-result::before{top:0} body.safari-result::after{bottom:0}
 body.safari-tab::before,body.safari-home::before{top:0}
 body.safari-tab::after,body.safari-home::after{bottom:0}
 #app.safari-tab #v-soon{background:var(--t-paper)}   /* Ảnh cưới / Lời chúc / Địa điểm: vùng quanh khung 390x844 (status bar, dưới thanh công cụ) cùng màu nền trang */
@@ -140,7 +143,7 @@ html:has(#v-quiz.on),body:has(#v-quiz.on){overflow:hidden;overscroll-behavior:no
 
 /* RESULT */
 #v-result{background:var(--yellow);color:var(--ink)}
-#v-result svg{position:absolute;left:0;top:-40px}   /* whole result content sits 40px higher (the yellow background stays) so the buttons clear the mobile toolbar */
+#v-result svg{position:absolute;left:0;top:calc(-1*max(40px,var(--app-gap,0px) - 18px))}   /* whole result content sits 40px higher (the yellow background stays) so the buttons clear the mobile toolbar */
 
 /* PUSH: buttons scale in while pressed and spring back (not used on the tab bar and the language toggles) */
 .pb,#cta,#finishBtn{transition:transform .3s cubic-bezier(.34,1.56,.64,1);-webkit-tap-highlight-color:transparent}
@@ -643,6 +646,7 @@ function show(name){
       else if(isTab) safariTheme.setAttribute("content",_ct(_tk(name),'paper'));
       else safariTheme.removeAttribute("content");
     }
+    resShell(name==="result");
   }
   document.querySelectorAll(".view").forEach(v=>v.classList.remove("on"));
   const nav=document.getElementById("navwrap");
@@ -910,7 +914,7 @@ function finishFlow(){
   const btn=document.getElementById("finishBtn"), r=btn.getBoundingClientRect();
   const w=r.width, h=r.height, tx=r.left-ap.left+w/2, ty=r.top-ap.top+h/2, base=r.top-ap.top;
   const quiz=document.getElementById("v-quiz"), res=document.getElementById("v-result"), nav=document.getElementById("navwrap");
-  const D=44, G=zeroGlyph(), cxT=G?G.cx:RES.cx, cyT=(G?G.cy:resBase()-0.7275*62.4)-40;   // ball size, centre of the score number (measured from the font)
+  const D=44, G=zeroGlyph(), cxT=G?G.cx:RES.cx, cyT=(G?G.cy:resBase()-0.7275*62.4)-RSH();   // ball size, centre of the score number (measured from the font)
   const RMAX=Math.hypot(Math.max(tx,390-tx),Math.max(ty,844-ty))+10;   // radius that covers the whole screen from the ball
   res.classList.add("on"); renderResult(true,true);    // result page (yellow, empty) waits underneath
   quiz.style.zIndex=2; btn.classList.remove("attn"); btn.style.visibility="hidden";
@@ -939,7 +943,7 @@ function finishFlow(){
     const tf=(t-300)/520;
     if(tf>0){ const q=Math.min(1,tf); y=ty+(844+70-ty)*Math.pow(q,2.1); sy=1+0.35*q; sx=1-0.2*q; }
     // pages swap while the screen is fully yellow: the result page underneath is the same yellow
-    if(!swapped&&t>=920){ swapped=true; CURRENT="result"; quiz.classList.remove("on"); quiz.style.zIndex=""; nav.classList.remove("on"); navWasShown=false; btn.style.visibility=""; Y.remove(); }
+    if(!swapped&&t>=920){ swapped=true; CURRENT="result"; resShell(true); quiz.classList.remove("on"); quiz.style.zIndex=""; nav.classList.remove("on"); navWasShown=false; btn.style.visibility=""; Y.remove(); }
     // 4) it drops from the top of the result page onto the centre of the number, squashes flat, rebounds and settles
     const te=(t-1000)/560;
     if(te>=0){
@@ -956,7 +960,7 @@ function finishFlow(){
       const q=eio(tm), qi=eio((tm-0.15)/0.85), oRx=22+14.5*q, oRy=22+24.5*q, iRx=19.5*qi, iRy=29.5*qi;
       const ell=(rx,ry)=>`M${(cxT-rx).toFixed(2)} ${cyT.toFixed(2)}A${rx.toFixed(2)} ${ry.toFixed(2)} 0 1 0 ${(cxT+rx).toFixed(2)} ${cyT.toFixed(2)}A${rx.toFixed(2)} ${ry.toFixed(2)} 0 1 0 ${(cxT-rx).toFixed(2)} ${cyT.toFixed(2)}Z`;
       const GG=G||zeroGlyph();   // the font may have finished loading meanwhile
-      E.setAttribute("d",GG?zeroPath(GG,GG.cx,GG.cy-40,q,qi,22):ell(oRx,oRy)+(iRx>0.05?ell(iRx,iRy):""));
+      E.setAttribute("d",GG?zeroPath(GG,GG.cx,GG.cy-RSH(),q,qi,22):ell(oRx,oRy)+(iRx>0.05?ell(iRx,iRy):""));
       if(tm>=1&&tRel===null){ tRel=now; RES_T0=now; document.getElementById("resNumW").setAttribute("opacity",1); }   // result-page effects start from here
     }
     if(tRel!==null&&now-tRel>=50){ svg.remove(); FINISHING=false; BURSTING=false; return; }
@@ -1131,6 +1135,12 @@ function resNumSVG(v){   // digit morph: each digit rolls up out of the old valu
     if(db!==null&&e>0) out+=txt(db,x,base+H*(1-e),e);
   }
   return out;
+}
+function RSH(){ return Math.max(40,(parseFloat(getComputedStyle(document.documentElement).getPropertyValue("--app-gap"))||0)-18); }   // how far the result content sits above its design position (same rule as the CSS top of #v-result svg)
+function resShell(on){   // status bar / bottom toolbar of the browser take the yellow of the result page
+  document.body.classList.toggle("safari-result",on); document.documentElement.classList.toggle("safari-result",on);
+  if(!on) return;
+  const m=document.getElementById("safariThemeColor"); if(m){ const f=m.cloneNode(false); f.setAttribute("content",_tv("yellow")); m.replaceWith(f); }
 }
 function renderResult(animate,hold){
   cancelAnimationFrame(RES_RAF);
@@ -4208,7 +4218,7 @@ document.getElementById('btnGmaps').addEventListener('click',e=>afterPress(e,()=
   var _show=show, TC0=(document.getElementById('safariThemeColor')||{getAttribute:function(){return null;}}).getAttribute('content');
   show=function(name){ _show(name); sync(name);
     var lock=(name==='wedding'); var tc=document.getElementById('safariThemeColor');
-    var THEME={home:_tv('paper'), wishes:_tv('paper'), location:_tv('gray2'), wedding:_tv('paper')};
+    var THEME={home:_tv('paper'), wishes:_tv('paper'), location:_tv('gray2'), wedding:_tv('paper'), result:_tv('yellow')};
     if(tc && !(name==='home' && typeof BURSTING!=='undefined' && BURSTING)) tc.setAttribute('content', THEME[name]||(TC0||_tv('navy')));
     document.body.classList.toggle('wd-cream',name==='wedding'); };
 })();
