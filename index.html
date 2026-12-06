@@ -140,7 +140,7 @@ html:has(#v-quiz.on),body:has(#v-quiz.on){overflow:hidden;overscroll-behavior:no
 
 /* RESULT */
 #v-result{background:var(--yellow);color:var(--ink)}
-#v-result svg{position:absolute;left:0;top:0}
+#v-result svg{position:absolute;left:0;top:-40px}   /* whole result content sits 40px higher (the yellow background stays) so the buttons clear the mobile toolbar */
 
 /* PUSH: buttons scale in while pressed and spring back (not used on the tab bar and the language toggles) */
 .pb,#cta,#finishBtn{transition:transform .3s cubic-bezier(.34,1.56,.64,1);-webkit-tap-highlight-color:transparent}
@@ -910,7 +910,7 @@ function finishFlow(){
   const btn=document.getElementById("finishBtn"), r=btn.getBoundingClientRect();
   const w=r.width, h=r.height, tx=r.left-ap.left+w/2, ty=r.top-ap.top+h/2, base=r.top-ap.top;
   const quiz=document.getElementById("v-quiz"), res=document.getElementById("v-result"), nav=document.getElementById("navwrap");
-  const D=44, G=zeroGlyph(), cxT=G?G.cx:RES.cx, cyT=G?G.cy:resBase()-0.7275*62.4;   // ball size, centre of the score number (measured from the font)
+  const D=44, G=zeroGlyph(), cxT=G?G.cx:RES.cx, cyT=(G?G.cy:resBase()-0.7275*62.4)-40;   // ball size, centre of the score number (measured from the font)
   const RMAX=Math.hypot(Math.max(tx,390-tx),Math.max(ty,844-ty))+10;   // radius that covers the whole screen from the ball
   res.classList.add("on"); renderResult(true,true);    // result page (yellow, empty) waits underneath
   quiz.style.zIndex=2; btn.classList.remove("attn"); btn.style.visibility="hidden";
@@ -956,7 +956,7 @@ function finishFlow(){
       const q=eio(tm), qi=eio((tm-0.15)/0.85), oRx=22+14.5*q, oRy=22+24.5*q, iRx=19.5*qi, iRy=29.5*qi;
       const ell=(rx,ry)=>`M${(cxT-rx).toFixed(2)} ${cyT.toFixed(2)}A${rx.toFixed(2)} ${ry.toFixed(2)} 0 1 0 ${(cxT+rx).toFixed(2)} ${cyT.toFixed(2)}A${rx.toFixed(2)} ${ry.toFixed(2)} 0 1 0 ${(cxT-rx).toFixed(2)} ${cyT.toFixed(2)}Z`;
       const GG=G||zeroGlyph();   // the font may have finished loading meanwhile
-      E.setAttribute("d",GG?zeroPath(GG,GG.cx,GG.cy,q,qi,22):ell(oRx,oRy)+(iRx>0.05?ell(iRx,iRy):""));
+      E.setAttribute("d",GG?zeroPath(GG,GG.cx,GG.cy-40,q,qi,22):ell(oRx,oRy)+(iRx>0.05?ell(iRx,iRy):""));
       if(tm>=1&&tRel===null){ tRel=now; RES_T0=now; document.getElementById("resNumW").setAttribute("opacity",1); }   // result-page effects start from here
     }
     if(tRel!==null&&now-tRel>=50){ svg.remove(); FINISHING=false; BURSTING=false; return; }
