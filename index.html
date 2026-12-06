@@ -839,7 +839,7 @@ function hcBuild(){
 const HCD={cols:null,until:0,on:false,was:false}, HCD_H=28, HCD_MS=760, HCD_GAP=90, HCD_EASE="cubic-bezier(.65,0,.35,1)";   // same timing as the Wedding detail number
 function hcdBuild(el){
   const mk='<span class="hcd-d"><span class="hcd-s"><i>0</i><i></i></span></span>';
-  el.innerHTML=mk+mk+'<span class="hcd-c">:</span>'+mk+mk+'<span class="hcd-c">:</span>'+mk+mk;
+  el.innerHTML=mk+mk+mk+mk+'<span class="hcd-c">:</span>'+mk+mk+'<span class="hcd-c">:</span>'+mk+mk;
   HCD.cols=[].map.call(el.querySelectorAll(".hcd-s"),st=>({st,v:undefined,fin:null}));
 }
 function hcdDigit(c,d,mode,delay){   // mode: set (no motion) | tick (slides up one digit) | intro (runs up through 0-9)
@@ -859,7 +859,7 @@ function hcdTick(mode){
   const R=CMS.cdMs(), on=R!==null&&R>0&&coverOn; const wasOn=el.classList.contains("on"); el.classList.toggle("on",on); if(!on) return;
   if(!HCD.cols) hcdBuild(el);
   if(!wasOn) mode="intro";   // runs up from 0 each time the countdown appears
-  const sec=Math.floor(R/1000), hh=Math.floor(sec/3600)%24, mm=Math.floor(sec/60)%60, ss=sec%60, v=[hh/10|0,hh%10,mm/10|0,mm%10,ss/10|0,ss%10];
+  const sec=Math.floor(R/1000), hh=Math.min(Math.floor(sec/3600),9999), mm=Math.floor(sec/60)%60, ss=sec%60, hs=String(hh).padStart(4,'0').split('').map(Number), v=[...hs,mm/10|0,mm%10,ss/10|0,ss%10];
   if(mode==="intro"){ HCD.until=Date.now()+1300+5*80+200; HCD.cols.forEach((c,j)=>hcdDigit(c,v[j],"intro",j*80)); return; }
   if(Date.now()<HCD.until) return;
   const home=document.getElementById("v-cover").classList.contains("on"); let k=0;
