@@ -279,8 +279,36 @@ const body=own?[h('p',{class:'st'},'Tab này dùng màu riêng, không đổi th
 return card(TN[tab]+' · '+toks.length+' màu',h('label',{class:'f',style:'display:flex;gap:8px;align-items:center'},sw,h('span',{style:'margin:0;color:var(--tx);font-size:13px'},'Tách màu riêng cho tab này')),smp,h('div',{style:'height:10px'}),...body)};
 return [card('Xem trước nhanh (cập nhật ngay)',top),sug,glob,...order.map(sec)]};
 
+/* ===== Quà tặng: người nhận quà (khách điền tên + chọn quà ở web) ===== */
+const GIFTSQL=`create table if not exists gift_claims(
+  id bigserial primary key,
+  name text not null check (char_length(name) between 1 and 80),
+  gift text not null check (char_length(gift) <= 200),
+  gift_index int,
+  lang text,
+  created_at timestamptz default now()
+);
+alter table gift_claims enable row level security;
+drop policy if exists "gift insert" on gift_claims;
+create policy "gift insert" on gift_claims for insert to anon, authenticated with check (true);
+drop policy if exists "gift admin" on gift_claims;
+create policy "gift admin" on gift_claims for all to authenticated using (is_site_admin()) with check (is_site_admin());
+grant insert on gift_claims to anon, authenticated;
+grant select, update, delete on gift_claims to authenticated;
+grant usage, select on sequence gift_claims_id_seq to anon, authenticated;`;
+PANELS.gifts=function(){const w=h('div','Đang tải…'),bar=h('div',{style:'display:flex;gap:10px;flex-wrap:wrap;margin-bottom:12px;align-items:stretch'});
+(async()=>{if(!sb)return w.textContent='Chưa kết nối Supabase';
+const r=await sb.from('gift_claims').select('*').order('created_at',{ascending:false});
+if(r.error){w.textContent='Lỗi: '+r.error.message;w.append(h('p',{class:'st'},'Nếu chưa cài bảng quà tặng, chạy SQL ở khung dưới trong Supabase → SQL Editor rồi tải lại trang.'));return}
+const rows=r.data,by={};rows.forEach(x=>{by[x.gift]=(by[x.gift]||0)+1});w.innerHTML='';
+const kp=(t,v)=>h('div',{style:'flex:1;min-width:130px;background:#fff;border:1px solid var(--ln);border-radius:12px;padding:10px 12px'},h('div',{class:'st'},t),h('div',{style:'font-size:22px;font-weight:700'},v));
+bar.append(kp('Tổng số người nhận',rows.length),...Object.entries(by).map(([g,n])=>kp(g,n)),h('button',{class:'b',style:'align-self:center',onclick:()=>{const q=s=>'"'+String(s??'').replace(/"/g,'""')+'"',c=['Tên,Quà,Ngôn ngữ,Thời gian'].concat(rows.map(x=>[x.name,x.gift,x.lang,new Date(x.created_at).toLocaleString('vi-VN')].map(q).join(',')));h('a',{href:URL.createObjectURL(new Blob(['\ufeff'+c.join('\n')],{type:'text/csv'})),download:'nguoi-nhan-qua.csv'}).click()}},'Xuất CSV'));
+if(!rows.length){w.textContent='Chưa có ai nhận quà.';return}
+rows.forEach(x=>w.append(h('div',{class:'wish'},h('div',{class:'m'},h('b',{},x.name),' ',h('span',{class:'tag v'},x.gift),h('div',{class:'st'},new Date(x.created_at).toLocaleString('vi-VN')+' · '+String(x.lang||'').toUpperCase())),h('button',{class:'b x',onclick:async()=>{if(!confirm('Xóa bản ghi của '+x.name+'?'))return;const e=await sb.from('gift_claims').delete().eq('id',x.id);e.error?alert(e.error.message):render()}},'Xóa'))))})();
+return [card('Người nhận quà',h('p',{class:'st',style:'margin:-6px 0 12px'},'Khi khách trả lời đúng 10/10 câu, điền tên và chọn quà, thông tin hiện ở đây ngay lúc khách chọn quà.'),bar,w),card('Cài đặt bảng quà tặng (chạy 1 lần)',h('pre',{},GIFTSQL),h('button',{class:'b',onclick:()=>navigator.clipboard.writeText(GIFTSQL)},'Copy SQL'))]};
+
 const clone0=()=>JSON.parse(JSON.stringify(DEF));
-const NAMES={colors:'🎨 Màu sắc',cover:'Cover',home:'Home',quiz:'Quiz',wedding:'Ảnh cưới',wishes:'Lời chúc',location:'Địa điểm',features:'✨ Tính năng',stats:'📊 Thống kê',history:'🕘 Lịch sử',settings:'⚙ Cài đặt'};
+const NAMES={colors:'🎨 Màu sắc',cover:'Cover',home:'Home',quiz:'Quiz',wedding:'Ảnh cưới',wishes:'Lời chúc',gifts:'🎁 Quà tặng',location:'Địa điểm',features:'✨ Tính năng',stats:'📊 Thống kê',history:'🕘 Lịch sử',settings:'⚙ Cài đặt'};
 async function render(){PV=[];const p=$('#panel');p.innerHTML='';$('#ttl').textContent=NAMES[TAB];$('#tabs').innerHTML='';for(const k in NAMES)$('#tabs').append(h('button',{class:k==TAB?'on':'',onclick:()=>{TAB=k;render()}},NAMES[k]));
 (await PANELS[TAB]()).filter(Boolean).forEach(x=>p.append(x));if(TAB=='settings'&&sb){const s=await sb.auth.getSession();$('#who').textContent=s.data.session?'Đang đăng nhập: '+s.data.session.user.email:'Chưa đăng nhập (chỉ xem; cần đăng nhập để lưu / xóa / tải ảnh)'}}
 function live(){localStorage.setItem('cms_preview',JSON.stringify(cfg));$('#live').src=(cfg.previewPath||'index_v98.html')+'?preview=1&t='+Date.now()}
