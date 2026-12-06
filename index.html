@@ -66,8 +66,8 @@ main.screen#app{margin-left:auto;margin-right:auto}   /* centred without flex ov
 #cta,#cta *{-webkit-tap-highlight-color:transparent}
 #cta:active #cvFill{stroke:none}
 /* Cover and Home are non-scrolling screens */
-#v-cover,#cvSvg,#v-home{touch-action:none;overscroll-behavior:none}
-html:has(#v-cover.on),body:has(#v-cover.on),html:has(#v-home.on),body:has(#v-home.on){overflow:hidden;overscroll-behavior:none}
+#v-cover,#cvSvg,#v-home,#v-result{touch-action:none;overscroll-behavior:none}
+html:has(#v-cover.on),body:has(#v-cover.on),html:has(#v-home.on),body:has(#v-home.on),html:has(#v-result.on),body:has(#v-result.on){overflow:hidden;overscroll-behavior:none}
 /* while the Cover is up, the tab pages are laid out behind it (under the opaque Cover) so their fonts/effects are ready */
 #v-cover{z-index:5}
 #v-soon.warm{display:block;pointer-events:none}
@@ -100,7 +100,7 @@ html:has(#v-cover.on),body:has(#v-cover.on),html:has(#v-home.on),body:has(#v-hom
 /* red heart: beats non-stop (lub-dub, then a short rest) */
 @keyframes hbeat{0%,100%{transform:scale(1)}12%{transform:scale(1.3)}24%{transform:scale(1.02)}38%{transform:scale(1.22)}58%{transform:scale(1)}}
 #v-home .hbeat{transform-box:fill-box;transform-origin:center;animation:hbeat 1.25s ease-in-out infinite}
-#hcar{position:absolute;left:0;top:258.52px;width:390px;height:354.8px;touch-action:pan-y;cursor:grab;user-select:none;-webkit-user-select:none}
+#hcar{position:absolute;left:0;top:258.52px;width:390px;height:354.8px;perspective:700px;touch-action:pan-y;cursor:grab;user-select:none;-webkit-user-select:none}
 #hcar.drag{cursor:grabbing}
 #homeSvg,#hcar{translate:0 var(--home-dy,0px);transition:translate .2s ease-out}   /* Home content moves up when the browser bars leave less room (see homeFit) */
 #v-home.hgate #homeSvg,#v-home.hgate #hcar{pointer-events:none}   /* Home content fades in while the Home pill opens (opacity set from JS) */
@@ -275,9 +275,9 @@ const CMS=(function(){
     },
     home(){ const h=cfg.home; if(!h) return; ["vi","en"].forEach(k=>{ if(h[k]) Object.assign(HOME_T[k],h[k]); });
       const A=(cfg.wedding&&cfg.wedding.albums)||{}, nrm=a=>((A[a]&&A[a].photos)||[]).map(x=>typeof x==="string"?{src:x}:x);
-      if(Array.isArray(h.picks)&&h.picks.length){ h.picks.forEach(pk=>{ let u="",m=null;
-          if(pk.a==="wedding"||pk.a==="story"){ const L=nrm(pk.a), x=L[pk.i]; u=(x&&x.src)||""; if(u) m={a:pk.a,i:L.slice(0,pk.i).filter(y=>y&&y.src).length}; } else u=pk.src||"";
-          if(u){ HOME_PHOTOS.push(u); api.map.push(m); } }); }
+      if(Array.isArray(h.picks)&&h.picks.length){ h.picks.forEach(pk=>{ let u="",m=null,cr=null;
+          if(pk.a==="wedding"||pk.a==="story"){ const L=nrm(pk.a), x=L[pk.i]; u=(x&&x.src)||""; cr=x?{x:x.x,y:x.y,crops:x.crops}:null; if(u) m={a:pk.a,i:L.slice(0,pk.i).filter(y=>y&&y.src).length}; } else u=pk.src||"";
+          if(u){ HOME_PHOTOS.push(u); HOME_CROPS.push(cr); api.map.push(m); } }); }
       else { const p=(h.photos||[]).filter(Boolean); if(p.length) HOME_PHOTOS.push(...p); } }
   };
   
@@ -299,7 +299,7 @@ const CMS=(function(){
     const first=()=>{ document.removeEventListener("pointerdown",first,true); play(); }; document.addEventListener("pointerdown",first,true);
     document.addEventListener("visibilitychange",()=>{ if(document.hidden) a.pause(); else if(on&&started) a.play().catch(()=>{}); });
     window.addEventListener("pagehide",()=>a.pause()); window.addEventListener("pageshow",()=>{ if(!document.hidden&&on&&started) a.play().catch(()=>{}); });
-    setInterval(()=>{ let c; try{ c=CURRENT; }catch(e){} b.style.display=(c==="cover"||c==="home")?"block":"none"; const hv=document.getElementById("v-home"); b.style.translate="0 "+((c==="home"&&hv&&hv.style.getPropertyValue("--home-dy"))||"0px"); },300); }
+    setInterval(()=>{ let c; try{ c=CURRENT; }catch(e){} b.style.display=(c==="cover"||c==="home")?"block":"none"; const hv=document.getElementById("v-home"); b.style.translate="0 "+(((c==="home"||c==="cover")&&hv&&hv.style.getPropertyValue("--home-dy"))||"0px"); },300); }
   api.track=(kind,val)=>{ if(PV) return; try{ fetch(SBU+"/rest/v1/site_events",{method:"POST",headers:{apikey:SBK,Authorization:"Bearer "+SBK,"Content-Type":"application/json",Prefer:"return=minimal"},body:JSON.stringify({kind,value:val==null?null:val,lang:lang()}),keepalive:true}).catch(()=>{}); }catch(e){} };
   api.cd=()=>{ const c=cfg.countdown; if(!c||!c.on) return ""; const d=Math.ceil((tm(c.target||"2027-12-20T00:00")-Date.now())/864e5), L=lang()==="en"?"en":"vi";
     const txt=d>0?String(c[L]||"").replace("{d}",d):String(c[L==="en"?"doneEn":"doneVi"]||""); if(!txt) return "";
@@ -762,26 +762,23 @@ function homeGate(){   // first visit: Home content fades in with the opening of
   })(t0);
 }
 /* Home carousel: drag / swipe with inertia, the photo behind is grayscale + blurred, the front one keeps its colour */
-const HOME_PHOTOS=[];   // photo URLs go here, e.g. ["img/1.jpg","img/2.jpg",...]; while empty, coloured placeholders are shown
+const HOME_PHOTOS=[], HOME_CROPS=[];   // photo URLs go here, e.g. ["img/1.jpg","img/2.jpg",...]; while empty, coloured placeholders are shown
 CMS.home();
 const HOME_PH=["#E07A5F","#3D85C6","#81B29A","#F2CC8F","#9B72AA"];
 const HC={pos:0,N:0,els:[],raf:0};
-const HC_G={cx:27.2,lx:-32.58,rx:161.91,sy:21.51,ch:354.8,sh:311.8,w:260.67,cr:7.4,sr:6.94,blur:3,step:117,sideOp:0.5};   // design 2__Home-2.ai; sideOp = opacity of the photos behind; the side photos run 1/8 of their width past the screen edge (lx/rx) to show there is more to swipe
+const HC_G={cx:64.67,w:260.67,ch:354.8,cr:7.4,step:160,side:0.8,ang:60,D:212};   // main photo centred; the photos beside it are 20% smaller, turned 60deg towards it (3D), D = distance between photo centres
 function hcLayout(){
-  // each card behind is 20% smaller (width and height) than the one in front; 3 cards show on the right, 1 on the left
-  const g=HC_G, mR=g.cx+g.w, KR=[g.cx+60,g.cx+30,mR,mR+40,mR+70,mR+96];   // right edge at k = -2 … 3
-  const RX=k=>{ const j=Math.max(-2,Math.min(2,Math.floor(k))); return KR[j+2]+(KR[j+3]-KR[j+2])*(k-j); };
+  const g=HC_G;
   HC.els.forEach((el,i)=>{
     let k=i-HC.pos; k-=HC.N*Math.round(k/HC.N);
-    const ak=Math.abs(k), sc=Math.pow(0.8,Math.min(ak,3)), W=g.w*sc, H=g.ch*sc;
-    el.style.display=ak>3?"none":"block";
+    const ak=Math.abs(k), a=Math.min(ak,1), c=Math.max(-1,Math.min(1,k)), sc=1-(1-g.side)*a, W=g.w*sc, H=g.ch*sc;
+    el.style.display=ak>2?"none":"block";
     el.style.width=W.toFixed(2)+"px";
     el.style.height=H.toFixed(2)+"px";
-    el.style.transform=`translate(${(RX(k)-W).toFixed(2)}px,${((g.ch-H)/2).toFixed(2)}px)`;
+    el.style.transform=`translate(${(195+g.D*k-W/2).toFixed(2)}px,${((g.ch-H)/2).toFixed(2)}px) rotateY(${(-g.ang*c).toFixed(2)}deg)`;
     el.style.borderRadius=(g.cr*sc).toFixed(2)+"px";
-    const a=Math.min(1,ak);
-    el.style.filter=a>0.001?`grayscale(${a.toFixed(3)}) blur(${(a*g.blur).toFixed(2)}px)`:"none";
-    el.style.opacity=(ak<=1?1-(1-g.sideOp)*ak:g.sideOp*Math.max(0,4-ak)/3).toFixed(3);
+    el.style.filter=a>0.001?`grayscale(${a.toFixed(3)})`:"none";
+    el.style.opacity="1";
     el.style.zIndex=String(100-Math.round(ak*20));
   });
 }
@@ -797,14 +794,18 @@ function hcAnim(target,v0){   // spring with the release velocity = inertia, set
 }
 function homeOpenPhoto(i){   // Home photo -> Wedding tab, straight into the photo detail (uses the Wedding tab's own WD API, nothing in it is changed)
   show("wedding");
-  const f=document.getElementById("fr-wedding"), pk=(HC.idx?{a:"wedding",i:HC.idx[i%HC.idx.length]}:CMS.pick(i))||{a:"wedding",i:i%20}, o={album:pk.a,i:pk.i,scr:"det",sub:"car",from:"car",ui:true};
+  const f=document.getElementById("fr-wedding"), pk=(HC.idx?{a:"wedding",i:HC.idx[i%HC.idx.length]}:CMS.pick(i%(HOME_PHOTOS.length||1)))||{a:"wedding",i:i%20}, o={album:pk.a,i:pk.i,scr:"det",sub:"car",from:"car",ui:true};
   const go=()=>{ try{ f.contentWindow.WD._set(o); }catch(e){} };
   if(f&&f.contentWindow&&f.contentWindow.WD) go(); else if(f) f.addEventListener("load",()=>setTimeout(go,60),{once:true});
 }
 function hcSrc(){   // Home carousel = every photo of the Wedding album, in album order; colour placeholders while the album is empty
-  if(HOME_PHOTOS.length) return HOME_PHOTOS.map(u=>({p:{src:u}}));   // photos picked in admin (Home) come first
+  if(HOME_PHOTOS.length) return HOME_PHOTOS.map((u,i)=>({p:Object.assign({src:u},HOME_CROPS[i]||{})}));   // photos picked in admin (Home) come first
   const L=(window.HC_ALBUM||[]).map((p,i)=>({p,i})).filter(o=>o&&o.p&&o.p.src);
   return L.length?L:null;
+}
+function hcCrop(p){   // same crop as the Wedding carousel card (object-position x/y, optional zoom z)
+  const d=(p&&p.crops&&p.crops.car)||{x:p&&p.x==null?50:p&&p.x,y:p&&p.y==null?50:p&&p.y}, cl=(v,lo,hi,df)=>{ v=Number(v); return Number.isFinite(v)?Math.max(lo,Math.min(hi,v)):df; }, x=cl(d.x,0,100,50), y=cl(d.y,0,100,50), z=cl(d.z,1,5,1);
+  return "object-position:"+x+"% "+y+"%"+(z>1.001?";transform:scale("+z+");transform-origin:"+x+"% "+y+"%":"");
 }
 function hcBuild(){
   const box=document.getElementById("hcar"), L=hcSrc();
@@ -814,7 +815,7 @@ function hcBuild(){
   HC.N=Math.max(n,7);   // the ring has at least 5 slots, so 2 photos always show on each side (repeats if the album is shorter)
   for(let i=0;i<HC.N;i++){
     const el=document.createElement("div"); el.className="hc";
-    if(L) el.style.backgroundImage=`url("${L[i%n].p.src}")`; else el.style.background=HOME_PH[i%HOME_PH.length];
+    if(L){ const im=document.createElement("img"); im.alt=""; im.draggable=false; im.src=L[i%n].p.src; im.style.cssText="width:100%;height:100%;object-fit:cover;display:block;pointer-events:none;"+hcCrop(L[i%n].p); el.appendChild(im); } else el.style.background=HOME_PH[i%HOME_PH.length];
     box.appendChild(el); HC.els.push(el);
   }
   hcLayout();
@@ -1627,7 +1628,7 @@ function coverGo(){
   const TOP=67.1, CLEAR=16, BOTTOM_NEED=657;   // top of the VN|EN ticket · min gap under the page top · bottom of the caption + gap above the tab bar
   let last=null;
   function fit(){
-    if(!home.classList.contains("on")) return;
+    if(!home.classList.contains("on")&&!document.getElementById("v-cover").classList.contains("on")) return;
     const sat=parseFloat(getComputedStyle(probe).paddingTop)||0;
     const nv=parseFloat((nav.style.translate||"").split(" ")[1])||0;   // tab bar shift (<=0)
     const need=BOTTOM_NEED-(CAP_TOP+nv), maxUp=Math.max(0,TOP-(sat+CLEAR));
