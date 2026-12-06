@@ -105,7 +105,14 @@ html:has(#v-cover.on),body:has(#v-cover.on),html:has(#v-home.on),body:has(#v-hom
 #v-home .hbeat{transform-box:fill-box;transform-origin:center;animation:hbeat 1.25s ease-in-out infinite}
 #hcar{position:absolute;left:0;top:258.52px;width:390px;height:354.8px;perspective:700px;touch-action:pan-y;cursor:grab;user-select:none;-webkit-user-select:none}
 #hcar.drag{cursor:grabbing}
-#homeSvg,#hcar{translate:0 var(--home-dy,0px);transition:translate .2s ease-out}   /* Home content moves up when the browser bars leave less room (see homeFit) */
+#homeSvg,#hcar,#hcd{translate:0 var(--home-dy,0px);transition:translate .2s ease-out}   /* Home content moves up when the browser bars leave less room (see homeFit) */
+#hcd{position:absolute;left:0;top:768px;width:390px;height:28px;display:none;justify-content:center;pointer-events:none;font:600 24px/28px var(--mono);color:var(--t-ink)}   /* h:m:s countdown, 15px under the "days left" line */
+#hcd.on{display:flex}
+#hcdLbl{position:absolute;left:0;top:745px;width:390px;height:14px;line-height:14px;text-align:center;font:500 11.87px/14px var(--mono);letter-spacing:-.4748px;color:var(--t-gray);pointer-events:none}
+.hcd-d{display:block;width:.6em;height:28px;overflow:hidden}
+.hcd-s{display:flex;flex-direction:column}
+.hcd-s i{display:block;flex:none;height:28px;font-style:normal;text-align:center}
+.hcd-c{display:block;width:.45em;text-align:center;color:var(--t-gray)}
 #v-home.hgate #homeSvg,#v-home.hgate #hcar{pointer-events:none}   /* Home content fades in while the Home pill opens (opacity set from JS) */
 #hcar .hc{position:absolute;left:0;top:0;width:260.67px;overflow:hidden;background-size:cover;background-position:center;will-change:transform,filter;pointer-events:none}
 
@@ -175,6 +182,7 @@ g.pb.pop{animation:pbpop .3s ease-out}
 
   <section class="view on" id="v-cover">
     <div class="lang" id="coverLang" hidden></div>
+    <div id="hcdLbl" class="m5"></div><div id="hcd"></div>
     <svg id="cvSvg" width="390" height="844" viewBox="0 0 390 844" aria-label="Dương Phương">
       <defs>
         <filter id="cvGlowF" x="-15%" y="-120%" width="130%" height="340%"><feGaussianBlur stdDeviation="7"/></filter>
@@ -293,7 +301,8 @@ const CMS=(function(){
     o.innerHTML='<div style="font:700 34px Inter,system-ui,sans-serif;letter-spacing:-1px">'+esc(t.title||"")+'</div><div style="margin-top:12px;font:15px/1.5 Inter,system-ui,sans-serif;opacity:.85;white-space:pre-line">'+esc(t.msg||"")+'</div><div id="cmsGateT" style="margin-top:28px;font:500 22px var(--mono);color:var(--t-yellow)"></div>';
     document.body.appendChild(o); D.style.overflow="hidden";
     if(at){ const f=()=>{ let s=Math.max(0,Math.floor((at-Date.now())/1000)); if(!s) return location.reload(); const d=Math.floor(s/86400); s%=86400; const p=n=>String(n).padStart(2,"0"); document.getElementById("cmsGateT").textContent=d+"d "+p(Math.floor(s/3600))+":"+p(Math.floor(s%3600/60))+":"+p(s%60); }; f(); setInterval(f,1000); } }
-  function music(){ const m=cfg.music; if(!m||!m.url) return; const a=new Audio(m.url); a.loop=true; a.volume=Math.min(1,Math.max(0,+m.volume||.5));
+  function music(){ const m=cfg.music, U=m?[m.url,m.url2,m.url3].filter(Boolean):[]; if(!U.length) return; const pickU=()=>U[Math.floor((Date.now()+252e5)/432e5)%U.length]; let curU=pickU(); const a=new Audio(curU);   // up to 3 tracks, the song changes every 12h in turn (00:00 / 12:00 Vietnam time)
+   a.loop=true; a.volume=Math.min(1,Math.max(0,+m.volume||.5));
     let on=m.auto===false?false:localStorage.getItem("mus_off")!=="1"; const b=document.createElement("button"); b.id="cmsMus";
     b.style.cssText="position:absolute;left:26.8px;top:67.085px;height:17.207px;padding:0 9px;border-radius:9px;background:var(--t-yellow);color:var(--t-black);font:500 11px var(--mono);line-height:17px;z-index:30;display:none;transition:translate .2s ease-out";
     const paint=()=>{ b.textContent=on?"♪ ON":"♪ OFF"; }; paint(); let started=false; const play=()=>{ if(on&&!document.hidden){ started=true; a.play().catch(()=>{}); } else a.pause(); };
@@ -302,12 +311,14 @@ const CMS=(function(){
     const first=()=>{ document.removeEventListener("pointerdown",first,true); play(); }; document.addEventListener("pointerdown",first,true);
     document.addEventListener("visibilitychange",()=>{ if(document.hidden) a.pause(); else if(on&&started) a.play().catch(()=>{}); });
     window.addEventListener("pagehide",()=>a.pause()); window.addEventListener("pageshow",()=>{ if(!document.hidden&&on&&started) a.play().catch(()=>{}); });
-    setInterval(()=>{ let c; try{ c=CURRENT; }catch(e){} b.style.display=(c==="cover"||c==="home")?"block":"none"; const hv=document.getElementById("v-home"); b.style.translate="0 "+(((c==="home"||c==="cover")&&hv&&hv.style.getPropertyValue("--home-dy"))||"0px"); },300); }
+    setInterval(()=>{ const nu=pickU(); if(nu!==curU){ curU=nu; const was=!a.paused; a.src=nu; if(was) a.play().catch(()=>{}); } let c; try{ c=CURRENT; }catch(e){} b.style.display=(c==="cover"||c==="home")?"block":"none"; const hv=document.getElementById("v-home"); b.style.translate="0 "+(((c==="home"||c==="cover")&&hv&&hv.style.getPropertyValue("--home-dy"))||"0px"); },300); }
   api.track=(kind,val)=>{ if(PV) return; try{ fetch(SBU+"/rest/v1/site_events",{method:"POST",headers:{apikey:SBK,Authorization:"Bearer "+SBK,"Content-Type":"application/json",Prefer:"return=minimal"},body:JSON.stringify({kind,value:val==null?null:val,lang:lang()}),keepalive:true}).catch(()=>{}); }catch(e){} };
   api.gift=(row)=>{ if(PV) return; try{ fetch(SBU+"/rest/v1/gift_claims",{method:"POST",headers:{apikey:SBK,Authorization:"Bearer "+SBK,"Content-Type":"application/json",Prefer:"return=minimal"},body:JSON.stringify(row),keepalive:true}).catch(()=>{}); }catch(e){} };
-  api.cd=()=>{ const c=cfg.countdown; if(!c||!c.on) return ""; const d=Math.ceil((tm(c.target||"2027-12-20T00:00")-Date.now())/864e5), L=lang()==="en"?"en":"vi";
-    const txt=d>0?String(c[L]||"").replace("{d}",d):String(c[L==="en"?"doneEn":"doneVi"]||""); if(!txt) return "";
-    return '<text class="m5" x="195" y="676" text-anchor="middle" font-size="11.8701" letter-spacing="-0.4748" fill="var(--t-gray)">'+esc(txt)+'</text>'; };
+  api.cdMs=()=>{ const c=cfg.countdown; if(!c||!c.on) return null; const R=tm(c.target||"2027-12-20T00:00")-Date.now(); return R>0?R:0; };
+  api.cdTxt=()=>{ const c=cfg.countdown; if(!c||!c.on) return null; const R=tm(c.target||"2027-12-20T00:00")-Date.now(), L=lang()==="en"?"en":"vi";
+    return R>0?String(c[L]||"").replace("{d}",Math.floor(R/864e5)):String(c[L==="en"?"doneEn":"doneVi"]||""); };
+  api.cd=()=>{ const txt=api.cdTxt(); if(!txt) return "";
+    return '<text id="hcdTxt" class="m5" x="195" y="688" text-anchor="middle" font-size="11.8701" letter-spacing="-0.4748" fill="var(--t-gray)">'+esc(txt)+'</text>'; };
   const e0=api.early; api.early=function(){ e0(); { const m=document.getElementById("safariThemeColor"); if(m) m.setAttribute("content",_ct("cover","navy")); } if(cfg.share&&cfg.share.title) document.title=cfg.share.title; gate(); music(); if(!PV&&!sessionStorage.getItem("cms_v")){ sessionStorage.setItem("cms_v","1"); api.track("visit"); } };
 
   if(!PV) fetch(SBU+"/rest/v1/site_config?id=eq.1&select=data",{headers:{apikey:SBK,Authorization:"Bearer "+SBK}}).then(r=>r.json()).then(j=>{
@@ -723,7 +734,7 @@ function renderHome(animate){
 <text class="i7" x="26.798" y="152.94" font-size="40.0944" letter-spacing="-1.6038" fill="var(--t-ink)">Dương <tspan class="i6" font-size="23.7724" letter-spacing="-0.9509">${h.and}</tspan> Phương</text>
 ${para}
 <rect id="hCaret" x="26.798" y="${(HOME_PY[0]-11.8).toFixed(2)}" width="1.4" height="15.5" fill="var(--t-gray)" style="animation:hcaret .8s steps(1) infinite"/>
-<text class="m5" x="${capX.toFixed(3)}" y="641.53" font-size="11.8701" letter-spacing="-0.4748" fill="var(--t-ink)">${esc(h.cap)}</text>${CMS.cd()}
+<text class="m5" x="${capX.toFixed(3)}" y="641.53" font-size="11.8701" letter-spacing="-0.4748" fill="var(--t-ink)">${esc(h.cap)}</text>
 </svg>`;
   hcInit();
   homeGate();
@@ -753,7 +764,7 @@ function homeType(lines){   // typewriter for the intro paragraph: starts once H
 let HOME_GATE_R=0;
 function homeGate(){   // first visit: Home content fades in with the opening of the Home pill (reads NAV_S / introDone only, nav code untouched)
   const v=document.getElementById("v-home"), a=document.getElementById("homeSvg"), c=document.getElementById("hcar");
-  const set=o=>{ a.style.opacity=c.style.opacity=o; };
+  const set=o=>{ a.style.opacity=c.style.opacity=o; const q=document.getElementById("hcd"); if(q) q.style.opacity=o; };
   cancelAnimationFrame(HOME_GATE_R); HOME_GATE_R=0;
   if(introDone){ set(""); v.classList.remove("hgate"); return; }
   v.classList.add("hgate"); set(0);
@@ -825,9 +836,43 @@ function hcBuild(){
   }
   hcLayout();
 }
+const HCD={cols:null,until:0,on:false,was:false}, HCD_H=28, HCD_MS=760, HCD_GAP=90, HCD_EASE="cubic-bezier(.65,0,.35,1)";   // same timing as the Wedding detail number
+function hcdBuild(el){
+  const mk='<span class="hcd-d"><span class="hcd-s"><i>0</i><i></i></span></span>';
+  el.innerHTML=mk+mk+'<span class="hcd-c">:</span>'+mk+mk+'<span class="hcd-c">:</span>'+mk+mk;
+  HCD.cols=[].map.call(el.querySelectorAll(".hcd-s"),st=>({st,v:undefined,fin:null}));
+}
+function hcdDigit(c,d,mode,delay){   // mode: set (no motion) | tick (slides up one digit) | intro (runs up through 0-9)
+  const st=c.st; if(c.fin) c.fin();
+  if(mode==="set"||c.v===undefined){ st.innerHTML="<i>"+d+"</i><i></i>"; c.v=d; return; }
+  let cells,n,ms;
+  if(mode==="intro"){ cells=[0,1,2,3,4,5,6,7,8,9,d]; n=10; ms=1300; } else { cells=[c.v,d]; n=1; ms=HCD_MS; }
+  st.innerHTML=cells.map(v=>"<i>"+v+"</i>").join("");
+  const a=st.animate([{transform:"translateY(0)"},{transform:"translateY("+(-n*HCD_H)+"px)"}],{duration:ms,delay:delay,easing:HCD_EASE,fill:"both"});
+  let fin=false; const done=()=>{ if(fin) return; fin=true; c.fin=null; c.v=d; st.innerHTML="<i>"+d+"</i><i></i>"; a.cancel(); };
+  c.fin=done; a.finished.then(done,done); setTimeout(done,ms+delay+150);
+}
+function hcdTick(mode){
+  const el=document.getElementById("hcd"); if(!el) return;
+  const tx=CMS.cdTxt(), te=document.getElementById("hcdLbl"); if(te){ const t2=tx===null?"":tx; if(te.textContent!==t2) te.textContent=t2; }
+  const R=CMS.cdMs(), on=R!==null&&R>0; el.classList.toggle("on",on); if(!on) return;
+  if(!HCD.cols) hcdBuild(el);
+  const sec=Math.floor(R/1000), hh=Math.floor(sec/3600)%24, mm=Math.floor(sec/60)%60, ss=sec%60, v=[hh/10|0,hh%10,mm/10|0,mm%10,ss/10|0,ss%10];
+  if(mode==="intro"){ HCD.until=Date.now()+1300+5*80+200; HCD.cols.forEach((c,j)=>hcdDigit(c,v[j],"intro",j*80)); return; }
+  if(Date.now()<HCD.until) return;
+  const home=document.getElementById("v-home").classList.contains("on")||document.getElementById("v-cover").classList.contains("on"); let k=0;
+  HCD.cols.forEach((c,j)=>{ if(c.v!==v[j]) hcdDigit(c,v[j],home?"tick":"set",home?(k++)*HCD_GAP:0); });
+}
+function hcdBoot(){
+  if(HCD.on) return; HCD.on=true;
+  const v=document.getElementById("v-home");
+  new MutationObserver(()=>{ if(v.classList.contains("on")){ if(!HCD.was){ HCD.was=true; hcdTick("intro"); } } else HCD.was=false; }).observe(v,{attributes:true,attributeFilter:["class"]});
+  if(v.classList.contains("on")){ HCD.was=true; hcdTick("intro"); } else hcdTick("set");
+  (function loop(){ hcdTick(); setTimeout(loop,1000-(Date.now()%1000)+8); })();
+}
 function hcInit(){
   if(HC.inited){ hcLayout(); return; }
-  HC.inited=true;
+  HC.inited=true; hcdBoot();
   window.addEventListener("albumchange",()=>hcBuild());
   const box=document.getElementById("hcar");
   hcBuild();
@@ -4109,7 +4154,8 @@ if(window.maplibregl){
 
 const mapBox=document.getElementById('mapBox'), cardGroup0=document.getElementById('cardG');
 /* ---------- route: the bar "Xem đường đi" slides the card down and shows two buttons ---------- */
-const GMAPS_URL=`https://www.google.com/maps/dir/?api=1&destination=${VENUE[1]},${VENUE[0]}&travelmode=driving`;
+const _LOC=(window.CMS_CFG&&CMS_CFG.location)||{};
+const GMAPS_URL=/^https?:\/\//.test(_LOC.link||"")?_LOC.link:`https://www.google.com/maps/search/?api=1&query=${encodeURIComponent([_LOC.name,_LOC.address].filter(Boolean).join(", ")||(VENUE[1]+","+VENUE[0]))}`;   // pin on the restaurant (saved link > name+address > coordinates)
 const cardGroup=document.getElementById('cardG');
 cardGroup.insertAdjacentHTML('afterbegin',
   `<g id="routeBar" class="press"><path d="${ticketD(32.48,417.82,327.45,36.98)}" fill="var(--t-yellow)"/>`+
