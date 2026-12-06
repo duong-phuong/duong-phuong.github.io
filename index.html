@@ -112,7 +112,7 @@ html:has(#v-cover.on),body:has(#v-cover.on),html:has(#v-home.on),body:has(#v-hom
 .hcd-d{display:block;width:.6em;height:28px;overflow:hidden}
 .hcd-s{display:flex;flex-direction:column}
 .hcd-s i{display:block;flex:none;height:28px;font-style:normal;text-align:center}
-.hcd-c{display:block;width:.45em;text-align:center;color:var(--t-gray)}
+.hcd-c{display:block;width:.45em;text-align:center;color:var(--t-paper)}
 #v-home.hgate #homeSvg,#v-home.hgate #hcar{pointer-events:none}   /* Home content fades in while the Home pill opens (opacity set from JS) */
 #hcar .hc{position:absolute;left:0;top:0;width:260.67px;overflow:hidden;background-size:cover;background-position:center;will-change:transform,filter;pointer-events:none}
 
@@ -764,7 +764,7 @@ function homeType(lines){   // typewriter for the intro paragraph: starts once H
 let HOME_GATE_R=0;
 function homeGate(){   // first visit: Home content fades in with the opening of the Home pill (reads NAV_S / introDone only, nav code untouched)
   const v=document.getElementById("v-home"), a=document.getElementById("homeSvg"), c=document.getElementById("hcar");
-  const set=o=>{ a.style.opacity=c.style.opacity=o; const q=document.getElementById("hcd"); if(q) q.style.opacity=o; };
+  const set=o=>{ a.style.opacity=c.style.opacity=o; };
   cancelAnimationFrame(HOME_GATE_R); HOME_GATE_R=0;
   if(introDone){ set(""); v.classList.remove("hgate"); return; }
   v.classList.add("hgate"); set(0);
@@ -856,8 +856,9 @@ function hcdTick(mode){
   const el=document.getElementById("hcd"); if(!el) return;
   const coverOn=document.getElementById("v-cover").classList.contains("on");
   const tx=CMS.cdTxt(), te=document.getElementById("hcdLbl"); if(te){ const t2=tx===null?"":tx; if(te.textContent!==t2) te.textContent=t2; te.style.display=(coverOn&&tx!==null)?"":"none"; }
-  const R=CMS.cdMs(), on=R!==null&&R>0&&coverOn; el.classList.toggle("on",on); if(!on) return;
+  const R=CMS.cdMs(), on=R!==null&&R>0&&coverOn; const wasOn=el.classList.contains("on"); el.classList.toggle("on",on); if(!on) return;
   if(!HCD.cols) hcdBuild(el);
+  if(!wasOn) mode="intro";   // runs up from 0 each time the countdown appears
   const sec=Math.floor(R/1000), hh=Math.floor(sec/3600)%24, mm=Math.floor(sec/60)%60, ss=sec%60, v=[hh/10|0,hh%10,mm/10|0,mm%10,ss/10|0,ss%10];
   if(mode==="intro"){ HCD.until=Date.now()+1300+5*80+200; HCD.cols.forEach((c,j)=>hcdDigit(c,v[j],"intro",j*80)); return; }
   if(Date.now()<HCD.until) return;
