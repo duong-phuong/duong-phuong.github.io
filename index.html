@@ -1,6 +1,7 @@
 <!DOCTYPE html>
 <html lang="vi">
 <head>
+<link rel="icon" href="data:,">
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <meta name="theme-color" content="#22324B" id="safariThemeColor">
@@ -869,8 +870,8 @@ function hcdBoot(){
   if(HCD.on) return; HCD.on=true;
   const v=document.getElementById("v-cover");
   new MutationObserver(()=>{ if(v.classList.contains("on")){ if(!HCD.was){ HCD.was=true; hcdTick("intro"); } } else HCD.was=false; }).observe(v,{attributes:true,attributeFilter:["class"]});
-  if(v.classList.contains("on")){ HCD.was=true; hcdTick("intro"); } else hcdTick("set");
-  (function loop(){ hcdTick(); setTimeout(loop,1000-(Date.now()%1000)+8); })();
+  // lần đầu chạy hcdTick sẽ tự chạy hiệu ứng từ 0 (vì chưa hiện); vòng lặp không được dừng nếu có lỗi
+  (function loop(){ try{ hcdTick(); }catch(e){ console.warn("countdown:",e); } setTimeout(loop,1000-(Date.now()%1000)+8); })();
 }
 if(document.readyState==="loading") document.addEventListener("DOMContentLoaded",()=>hcdBoot()); else hcdBoot();
 function hcInit(){
@@ -1666,7 +1667,7 @@ function coverGo(){
     later(()=>{                                                                           // 2) title reveal + outline draws left -> right
       an($("cvTitle"),[{transform:"translateY(40px)"},{transform:"translateY(0)"}],{duration:800,easing:OUT});
       an($("cvTitleY"),[{transform:"translateY(40px)"},{transform:"translateY(0)"}],{duration:800,easing:OUT});
-      tween(600,E_OUT,e=>$("cvRevRect").setAttribute("width",(e*(BAR_W+4)).toFixed(2)));
+      tween(600,E_OUT,e=>$("cvRevRect").setAttribute("width",Math.max(0,e*(BAR_W+4)).toFixed(2)));
       [$("cvLoad"),$("cvPct")].forEach(el=>an(el,[{opacity:0},{opacity:1}],{duration:300,delay:150}));
       later(typeLoop,250);
     },450);
