@@ -237,9 +237,9 @@ const TB = [{"cap": {"w": 307.9212331367537, "h": 57.16689868131313, "d": "M279.
 
 /* ============ I18N ============ */
 const I18N = {
-  vi: { eyebrow:"Sắp kết hôn", cta:"Khám phá ngay!", resTitle:"Tổng kết", soft:"Tạm vậy", retry:"Làm lạiii", ansBtn:"Trả lời", answerIs:"Đáp án:", finish:"Xem tổng kết", soonTxt:"Đang hoàn thiện",
+  vi: { eyebrow:"Sắp kết hôn", cta:"Khám phá ngay!", resTitle:"Tổng kết", soft:"Tạm vậy", retry:"Làm lạiii", ansBtn:"Trả lời", quizTitle:"Đố vui có quà", answerIs:"Đáp án:", finish:"Xem tổng kết", soonTxt:"Đang hoàn thiện",
         tabs:{home:"Trang chủ", quiz:"Câu hỏi", wedding:"Ảnh cưới", wishes:"Lời chúc", location:"Địa điểm"} },
-  en: { eyebrow:"Are getting married", cta:"Let's Explore!", resTitle:"Summary", soft:"Maybe later", retry:"Try again", ansBtn:"Answer", answerIs:"Answer:", finish:"See summary", soonTxt:"Coming soon",
+  en: { eyebrow:"Are getting married", cta:"Let's Explore!", resTitle:"Summary", soft:"Maybe later", retry:"Try again", ansBtn:"Answer", quizTitle:"Fun quiz with gifts", answerIs:"Answer:", finish:"See summary", soonTxt:"Coming soon",
         tabs:{home:"Home", quiz:"Quiz", wedding:"Wedding", wishes:"Wishes", location:"Location"} }
 };
 let LANG="vi";
@@ -1068,7 +1068,10 @@ function stepSVG(){
   return g;
 }
 function renderHeader(){
-  document.getElementById("qhead").innerHTML=`<svg width="390" height="88.89" viewBox="0 0 390 88.89"><g transform="translate(0,-26.04)">${stepSVG()}</g></svg>`;
+  // quiz title (VI/EN via I18N.quizTitle): centred; baseline sits 20px above the top of the 10 number circles
+  const s0=DATA.steps[0], ty=(s0.cy-s0.r-20).toFixed(2);
+  const title=`<text x="195" y="${ty}" text-anchor="middle" font-family="Cascadia Mono" font-size="16.62" font-weight="700" fill="var(--t-ink)" pointer-events="none">${t("quizTitle")}</text>`;
+  document.getElementById("qhead").innerHTML=`<svg width="390" height="88.89" viewBox="0 0 390 88.89"><g transform="translate(0,-26.04)">${title}${stepSVG()}</g></svg>`;
 }
 function cardSVG(i){
   const st=S[i], q=QUESTIONS[ORDER[i]], focus=(i===FOCUS);
