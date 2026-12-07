@@ -1618,7 +1618,7 @@ function coverGo(){
     const vh=(window.visualViewport&&window.visualViewport.height)||window.innerHeight||844;
     COVER_OFFSET_Y=(mobile&&vh<844)?(vh-844)/2:0;
     cover.style.setProperty("--cover-offset-y",COVER_OFFSET_Y.toFixed(2)+"px");
-    ["hcd","hcdLbl"].forEach(id=>{ const e=$(id); if(e) e.style.translate="0 "+COVER_OFFSET_Y.toFixed(2)+"px"; });   // countdown moves with the Cover on phones with browser bars
+    ["hcd","hcdLbl"].forEach(id=>{ const e=$(id); if(e) e.style.translate="0 "+(COVER_OFFSET_Y-(mobile?40:0)).toFixed(2)+"px"; });   // countdown moves with the Cover on phones with browser bars
   }
   syncCoverPosition();
   window.addEventListener("resize",syncCoverPosition,{passive:true});
