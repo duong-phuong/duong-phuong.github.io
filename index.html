@@ -1808,6 +1808,8 @@ button{font:inherit;color:inherit;background:none;border:0;cursor:pointer}
 /* ---- Gallery ---- */
 .wd-gt{position:absolute;left:0;right:0;top:16.2px;text-align:center;font:600 33.2px/40px var(--mono);letter-spacing:-.04em}
 .wd-gc{position:absolute;left:30.8px;width:328.4px;height:191.6px;border-radius:4.98px;background:var(--t-gray);overflow:hidden;cursor:pointer}
+.wd-gc.wd-soon{background:var(--t-navy);cursor:default;pointer-events:none}   /* Coming soon: nền Cover (navy), chữ sand */
+.wd-soon-t{width:100%;height:100%;display:flex;align-items:center;justify-content:center;color:var(--t-sand);font:500 24px/1 var(--sans);text-align:center}
 .wd-gc img,.wd-th img,.wd-card img,.wd-img img{width:100%;height:100%;object-fit:cover;display:block;pointer-events:none}.wd-ph{overflow:hidden}
 .wd-gcap{position:absolute;left:0;right:0;text-align:center;font:600 21.4px/26px var(--sans)}
 .wd-gsub{position:absolute;left:0;right:0;text-align:center;font:italic 600 12.3px/16px var(--mono)}
@@ -2326,7 +2328,7 @@ const cropPosition=p=>{
   }
   setFallbackPhotos();
   (function(c){ if(!c) return; let used=false;
-    for(const k in c){ const a=ALB[k], x=c[k]; if(!a||!x) continue; if(x.vi) a.t.vi=x.vi; if(x.en) a.t.en=x.en; if(x.sub) a.sub=x.sub;
+    for(const k in c){ const a=ALB[k], x=c[k]; if(!a||!x) continue; a.soon=!!x.soon; if(x.vi) a.t.vi=x.vi; if(x.en) a.t.en=x.en; if(x.sub) a.sub=x.sub;
       const ph=(x.photos||[]).map(p=>typeof p==="string"?{src:p}:p).filter(p=>p&&p.src);
       if(ph.length){ used=true; a.photos=ph.map((p,i)=>({t:{vi:p.vi||("Khoảnh khắc "+pad(i+1)),en:p.en||p.vi||("Moment "+pad(i+1))},src:p.src,date:p.date||DATE,place:p.place||PLACE,alt:p.vi||"Wedding photo",crop:{x:p.x==null?50:p.x,y:p.y==null?50:p.y},crops:p.crops||null})); a.cover=x.cover||a.photos[0].src; }
       else if(x.cover) a.cover=x.cover; }
@@ -2523,7 +2525,10 @@ const cropPosition=p=>{
     [["wedding",1],["story",2]].forEach(a=>{
       const al=ALB[a[0]];
       $("wd-gcap"+a[1]).textContent=al.t[L]; $("wd-gsub"+a[1]).textContent=al.sub;
-      $("wd-gc"+a[1]).innerHTML=al.cover?'<img src="'+al.cover+'" alt="" style="'+cropCss(al.photos.find(function(p){return p.src===al.cover})||{},'cov')+'">':"";
+      const gc=$("wd-gc"+a[1]); gc.classList.toggle("wd-soon",!!al.soon);   // Coming soon: chữ trên nền Cover, khách không bấm vào được
+      if(al.soon){ gc.removeAttribute("data-wd-open"); gc.setAttribute("aria-disabled","true"); gc.innerHTML='<div class="wd-soon-t">'+(L==="en"?"Coming soon":"Sắp có")+'</div>'; }
+      else { gc.setAttribute("data-wd-open",a[0]); gc.removeAttribute("aria-disabled");
+        gc.innerHTML=al.cover?'<img src="'+al.cover+'" alt="" style="'+cropCss(al.photos.find(function(p){return p.src===al.cover})||{},'cov')+'">':""; }
     });
   }
   function paint(){
@@ -2600,7 +2605,7 @@ const cropPosition=p=>{
     Promise.all([o.finished,n.finished]).then(done,done);
     setTimeout(done,PUSH_MS+120);                  // dự phòng: luôn dọn xong dù hoạt ảnh bị gián đoạn
   }
-  function openAlbum(id){            // Gallery → Từng ảnh
+  function openAlbum(id){ if(ALB[id]&&ALB[id].soon) return;            // Gallery → Từng ảnh
     navTo("main","car",()=>{
       if(S.album!==id){ S.album=id; N=ALB[id].photos.length||20; buildCards(); buildGrid(); }
       S.i=0; layout(true); paintInfo(); $("wd-gridscroll").scrollTop=0; S.ui=true;
